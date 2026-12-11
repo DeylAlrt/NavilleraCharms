@@ -57,11 +57,8 @@
         return `${Number(price).toFixed(2)} AED`;
     }
 
-    function charmImageUrl(file) {
-        if (/^https?:\/\//i.test(file)) return file;   // a full photo link (e.g. ImageKit) set in Supabase
-        const path = '/charms/' + file;
-        return `https://navillera.vercel.app/_next/image?url=${encodeURIComponent(path)}&w=256&q=75`;
-    }
+    // The product's small picture, in Supabase Storage (see products.js)
+    const charmImageUrl = file => window.NavilleraProducts.pictureUrl(file);
 
     // Items are either { label, soldOut, file } objects or strings ("Label*" = sold out)
     function parseItem(raw) {

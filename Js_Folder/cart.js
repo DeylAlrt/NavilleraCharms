@@ -20,7 +20,11 @@
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
+            if (!Array.isArray(parsed)) return [];
+            // Pictures are always made fresh from the product's photo name, so carts
+            // saved before the pictures moved to Supabase Storage still show them
+            const pictureUrl = window.NavilleraProducts && window.NavilleraProducts.pictureUrl;
+            return pictureUrl ? parsed.map(item => (item && item.file ? { ...item, img: pictureUrl(item.file) } : item)) : parsed;
         } catch {
             return [];
         }

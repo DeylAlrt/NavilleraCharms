@@ -1,21 +1,14 @@
 /* ==============================================================
    BACKUP LIST — products now live in Supabase.
-   Change prices, sold out, hiding and new products in the Supabase
-   dashboard (Table Editor → products); the site shows them within
-   about a minute (Js_Folder/products.js). This file is only used if
-   Supabase can't be reached. The section settings below (unit, sortAZ)
-   are still used for how sections are shown.
-
-   Catalougue Edits
-
-   QUICK EDITS
-   • Sold out      → type the charm's name in  soldOut: ['Frog', 'Pug']
-   • Price         → change  price: 8.99
-   • New charm     → add its name at the END of  items
-                     (its picture is the next number, e.g. (10).png)
+   Add products and change prices, photos, sold out and hiding in the
+   admin panel: https://navillera.vercel.app/admin — the site shows
+   them within about a minute (Js_Folder/products.js). This file is
+   only used if Supabase can't be reached, so it doesn't need to be
+   kept up to date. The section settings below (unit, sortAZ) are
+   still used for how sections are shown.
 
    SECTION SETTINGS
-   • picture   Where the pictures are, in the Charm Builder's public/charms.
+   • picture   The photo names (as in Supabase Storage).
                {n} = the charm's place in the list (1st, 2nd, 3rd...)
                {name} = the charm's name
    • startAt   Number of the first picture, if it isn't 1

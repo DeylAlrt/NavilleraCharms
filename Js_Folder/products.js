@@ -1,16 +1,27 @@
 // Products come from the Supabase `products` table, so prices, sold out,
-// hiding and new products are changed in the Supabase dashboard — no code
-// change or redeploy. If Supabase can't be reached, the collection pages use
-// Js_Folder/catalogue-data.js as a backup.
+// hiding and new products are changed in the admin panel
+// (https://navillera.vercel.app/admin) — no code change or redeploy. If
+// Supabase can't be reached, the collection pages use Js_Folder/catalogue-data.js
+// as a backup.
 //
 // NavilleraProducts.load() → a Promise of the rows (or null if unavailable).
 // NavilleraProducts.toCatalogue(rows) → the same shape as CATALOGUE in
 // catalogue-data.js, so the collection page draws them the same way.
+// NavilleraProducts.pictureUrl(file) → a product's small picture (collection tiles, cart).
 window.NavilleraProducts = (function () {
     // Public on purpose: this key can only read products that aren't hidden.
     const SUPABASE_URL = 'https://bdmblwuvbcfosadnmskv.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_pJ9zqlsj92-PfgkMmntg3w_6Zz3h588';
-    const COLUMNS = 'name,category,section,price_aed,image_path,image_url,sold_out,stock,sort_order';
+    // The product pictures, in Supabase Storage (made when a photo is added in the admin panel)
+    const PICTURES_URL = `${SUPABASE_URL}/storage/v1/object/public/charms`;
+
+    /** The 256 px copy: "Concave Links/Concave_Silver_Links (1).png" → …/thumbs/Concave%20Links/Concave_Silver_Links%20(1).webp */
+    function pictureUrl(file) {
+        if (/^https?:\/\//i.test(file)) return file;   // a full photo link set in Supabase
+        const base = file.replace(/\.(png|jpe?g|webp)$/i, '').split('/').map(encodeURIComponent).join('/');
+        return `${PICTURES_URL}/thumbs/${base}.webp`;
+    }
+    const COLUMNS = 'name,category,section,price_aed,image_path,image_url,sold_out,sort_order';
     const CACHE_KEY = 'navillera-products';
     const CACHE_MS = 60 * 1000;       // a change in Supabase shows within about a minute
     const TIMEOUT_MS = 5000;
@@ -53,7 +64,7 @@ window.NavilleraProducts = (function () {
         return loading;
     }
 
-    const isSoldOut = row => !!row.sold_out || row.stock === 0;
+    const isSoldOut = row => !!row.sold_out;
     const fileOf = row => row.image_path || row.image_url;
 
     /**
@@ -114,5 +125,5 @@ window.NavilleraProducts = (function () {
         return map;
     }
 
-    return { load, toCatalogue, byCartKey };
+    return { load, toCatalogue, byCartKey, pictureUrl };
 })();

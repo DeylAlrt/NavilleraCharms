@@ -49,7 +49,7 @@ const SHOP = {
             },
         },
         {
-            name: 'Letter Links', price: 3.50,
+            name: 'Letter Links', price: 4.50,
             picture: 'Letter Links/Letters Silver ({n}).png',
             oddPictures: { 'A': 'Letter Links/letter_Letters Silver (1).png' },
             items: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
@@ -65,7 +65,7 @@ const SHOP = {
             },
         },
         {
-            name: 'Number Links', price: 3.50,
+            name: 'Number Links', price: 4.50,
             picture: 'Number Links/Number ({n}).png',
             oddPictures: { '9': 'Number Links/number_number_Number.png' },
             items: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
@@ -97,14 +97,14 @@ const SHOP = {
             },
         },
         {
-            name: 'Flags', price: 8.99, sortAZ: true,
+            name: 'Flags', price: 9.99, sortAZ: true,
             picture: 'Flag Links/Flags ({n}).png',
             items: ['Philippines', 'Netherlands', 'South Korea', 'India', 'Egypt', 'Czech Republic',
                     'UAE', 'Pakistan', 'United Kingdom', 'Palestine', 'Italy'],
             soldOut: ['Czech Republic'],
         },
         {
-            name: 'Characters', price: 8.99,
+            name: 'Characters', price: 9.99,
             picture: 'Character Links/Character_Premium_Charms  ({n}).png',
             items: ['Blossom', 'Bubbles', 'Buttercup', 'My Melody', 'Cinnamoroll', 'Cinnamoroll II', 'Hello Kitty',
                     'Spider-Kitty', 'Kuromi', 'Pompompurin', 'Kirby', 'Badtz-Maru', 'Snoopy', 'Snoopy II',
@@ -113,7 +113,7 @@ const SHOP = {
             soldOut: ['Bubbles', 'Buttercup', 'Cinnamoroll II', 'Hello Kitty', 'Spider-Kitty'],
         },
         {
-            name: 'Animals', price: 8.99, sortAZ: true,
+            name: 'Animals', price: 9.99, sortAZ: true,
             picture: 'Animal Links/Animal_Premium_Links ({n}).png',
             items: ['Frog', 'Golden Retriever', 'Pug', 'Cat', 'Maltese', 'French Bulldog', 'Husky', 'Shiba', 'Paw'],
             soldOut: ['French Bulldog'],
@@ -125,20 +125,20 @@ const SHOP = {
             },
         },
         {
-            name: 'Cars', price: 8.99, sortAZ: true,
+            name: 'Cars', price: 9.99, sortAZ: true,
             picture: 'Car Links/Cars_Premium_Charms ({n}).png',
             items: ['Car', 'BMW', 'Mercedes', 'Lamborghini', 'Ferrari', 'Porsche', 'BMW Pink', 'Mercedes Pink', 'Ferrari Pink', 'Porsche Pink'],
             soldOut: [],
         },
         {
-            name: 'Sports', price: 8.99, sortAZ: true,
+            name: 'Sports', price: 9.99, sortAZ: true,
             picture: 'Sport Links/Sports_Premium_Charms ({n}).png',
             items: ['Volleyball', 'Basketball', 'Football', 'Paris Saint-Germain', 'Inter Milan', 'Real Madrid',
                     'Manchester United', 'FC Barcelona', 'FC Bayern München', 'Juventus', 'AC Milan'],
             soldOut: ['FC Barcelona'],
         },
         {
-            name: 'Premium Charms', price: 8.99,
+            name: 'Premium Charms', price: 9.99,
             picture: 'Premium Links/Premium_Silver_Links ({n}).png',
             items: ['Lavender Clover Gem', 'Red Clover', 'Black Clover', 'Lavender Clover', 'Pearl Clover', 'Pink Clover',
                     'Pearl Clover Gem', 'Pink Clover Gem', 'Pink Flower', 'Lavender Flower', 'Cream Flower', 'White Flower',
@@ -174,7 +174,7 @@ const SHOP = {
             },
         },
         {
-            name: 'Dangling Links', price: 14.99, sortAZ: true,
+            name: 'Dangling Links', price: 16.99, sortAZ: true,
             picture: 'Dangling Links/Dangling_Silver_Links ({n}).png',
             skip: [12],   // picture 12 (Crystal Bow Drop) moved to gold as Dangling_Gold_Links (30)
             items: ['Sparkle Chain', 'Angel Wings Purple Drop', 'Pink Star Coral', 'Pearl Bow Chain', 'Moon Pearl', 'Crystal Bow Pearls',
@@ -186,7 +186,7 @@ const SHOP = {
                     'Pearl Shell', 'Butterfly'],
             soldOut: ['Pearl Shell', 'Butterfly'],
             gold: {
-                price: 15.99,
+                price: 16.99,
                 picture: 'Dangling Links/Dangling_Gold_Links ({n}).png', startAt: 5,   // pictures 2–5 don't exist
                 oddPictures: { 'Pink Heart Wings': 'Dangling Links/Dangling_Gold_Links (1).png' },
                 items: ['Pink Heart Wings', 'Crystal Butterfly Pearl', 'Twin Crystal Hearts', 'Pink Heart Drop', 'Heart Pearl',

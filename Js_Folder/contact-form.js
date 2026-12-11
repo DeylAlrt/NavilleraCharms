@@ -64,7 +64,7 @@ const CONTACT_ENDPOINT = 'https://navillera.vercel.app/api/contact';
                 console.error('Contact form error:', err);
                 setStatus(err && err.message && err.message !== 'Failed to fetch'
                     ? err.message
-                    : 'Something went wrong sending your message — please try again or email us directly.', true);
+                    : 'Something went wrong sending your message. Please try again or email us directly.', true);
             })
             .finally(() => {
                 humanCheck.reset();

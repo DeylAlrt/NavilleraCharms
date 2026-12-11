@@ -427,7 +427,7 @@ body {
 }
 
 /* ==============================================================
-   DESKTOP ONLY — hero, welcome and Her Story, laid out like the
+   DESKTOP ONLY - hero, welcome and Her Story, laid out like the
    mockup. Phones keep their own layout from the block above.
    ============================================================== */
 @media (min-width: 769px) {

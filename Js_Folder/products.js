@@ -1,6 +1,6 @@
 // Products come from the Supabase `products` table, so prices, sold out,
 // hiding and new products are changed in the admin panel
-// (https://navillera.vercel.app/admin) — no code change or redeploy. If
+// (https://navillera.vercel.app/admin) - no code change or redeploy. If
 // Supabase can't be reached, the collection pages use Js_Folder/catalogue-data.js
 // as a backup.
 //
@@ -21,8 +21,9 @@ window.NavilleraProducts = (function () {
         const base = file.replace(/\.(png|jpe?g|webp)$/i, '').split('/').map(encodeURIComponent).join('/');
         return `${PICTURES_URL}/thumbs/${base}.webp`;
     }
-    const COLUMNS = 'name,category,section,price_aed,image_path,image_url,sold_out,sort_order';
-    const CACHE_KEY = 'navillera-products';
+    // builder_category: what the bundle offer goes by (cart.js → LINK_BUNDLE)
+    const COLUMNS = 'name,category,section,builder_category,price_aed,image_path,image_url,sold_out,sort_order';
+    const CACHE_KEY = 'navillera-products-v2';   // v2: rows have builder_category
     const CACHE_MS = 60 * 1000;       // a change in Supabase shows within about a minute
     const TIMEOUT_MS = 5000;
 
@@ -57,7 +58,7 @@ window.NavilleraProducts = (function () {
                 return rows;
             })
             .catch(err => {
-                console.warn('Could not load products from Supabase — using catalogue-data.js:', err);
+                console.warn('Could not load products from Supabase. Using catalogue-data.js:', err);
                 return null;
             })
             .finally(() => { if (timer) clearTimeout(timer); });
@@ -103,7 +104,7 @@ window.NavilleraProducts = (function () {
                     unit: set.unit || defaultUnit,
                     sortItems: !!set.sortAZ,
                     order: set.order ?? Infinity,
-                    items: sorted.map(r => ({ label: r.name, file: fileOf(r), soldOut: isSoldOut(r), price: Number(r.price_aed) })),
+                    items: sorted.map(r => ({ label: r.name, file: fileOf(r), soldOut: isSoldOut(r), price: Number(r.price_aed), group: r.builder_category || null })),
                 };
             };
             const all = Object.values(sections).map(build);
@@ -118,10 +119,10 @@ window.NavilleraProducts = (function () {
         return catalogue;
     }
 
-    /** Latest price and sold out by cart key ("<section>::<file>"), for the cart. */
+    /** Latest price, sold out and bundle group by cart key ("<section>::<file>"), for the cart. */
     function byCartKey(rows) {
         const map = new Map();
-        rows.forEach(r => map.set(`${r.section}::${fileOf(r)}`, { price: Number(r.price_aed), soldOut: isSoldOut(r) }));
+        rows.forEach(r => map.set(`${r.section}::${fileOf(r)}`, { price: Number(r.price_aed), soldOut: isSoldOut(r), group: r.builder_category || null }));
         return map;
     }
 

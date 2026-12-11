@@ -1,5 +1,5 @@
 /* ================================================================
-   INTERACTIONS — small touches that make the site feel alive.
+   INTERACTIONS - small touches that make the site feel alive.
    Driven by script.js (press, fade-up) and cart.js (add to cart).
    Everything here only moves `translate`, `scale` and `opacity`,
    so the browser never has to redo the page layout (no lag).

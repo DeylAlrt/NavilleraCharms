@@ -3,7 +3,7 @@
 
     // Orders, promo codes and online payments go through the charm builder's
     // server, which prices the cart itself from the products in Supabase and
-    // emails the shop — prices and names in the browser are never trusted.
+    // emails the shop - prices and names in the browser are never trusted.
     const API = 'https://navillera.vercel.app/api';
     const ZIINA_PAYMENT_ENDPOINT = `${API}/shop-payment-intent`;
     const ORDER_ENDPOINT = `${API}/shop-order`;
@@ -14,7 +14,77 @@
     let humanCheck = null;
     // --------------------------------------------------------------------
 
-    let appliedPromo = null; // { code, percent } once the server accepts a code
+    // { code, percent, minSpend } once the server accepts a code. A code with a minimum
+    // spend stays here while the cart is below it, and works once it's reached.
+    let appliedPromo = null;
+
+    // --- Bundle offer: 10 Premium or Dangling links → up to 8 Classic links free.
+    // One bundle per order; the priciest Classic links are the free ones. A copy of
+    // the charm builder's src/lib/linkBundle.ts (the server prices orders with that
+    // one) - keep the two the same. ---
+    const LINK_BUNDLE = {
+        premiumNeeded: 10,
+        freeClassic: 8,
+        // Builder categories in Supabase ("Gold Premium Charms" is in "Premium Charms")
+        premium: ['Premium Charms', 'Animals', 'Cars', 'Characters', 'Flags', 'Sports', 'Dangling Links'],
+        classic: ['Plain Charms', 'Colored Links', 'Concave Links', 'Gold Outline Links'],
+    };
+
+    /** An item's builder category (from Supabase), or else its section without "Gold " in front. */
+    function bundleGroupOf(item) {
+        if (item.group) return item.group;
+        const section = (item.subcollection || '').split(/ [\u2014(]/)[0].trim();   // "Plain Charms (Colors)" → "Plain Charms"
+        if (LINK_BUNDLE.premium.includes(section) || LINK_BUNDLE.classic.includes(section)) return section;
+        return section.startsWith('Gold ') ? section.slice(5) : section;
+    }
+
+    function workOutBundle() {
+        let premiumCount = 0;
+        const classic = [];
+        cart.forEach(item => {
+            const group = bundleGroupOf(item);
+            if (LINK_BUNDLE.premium.includes(group)) premiumCount += item.qty;
+            else if (LINK_BUNDLE.classic.includes(group)) classic.push(item);
+        });
+        const unlocked = premiumCount >= LINK_BUNDLE.premiumNeeded;
+        const freeQty = new Map();
+        let left = unlocked ? LINK_BUNDLE.freeClassic : 0;
+        let saving = 0;
+        classic.slice().sort((a, b) => b.price - a.price).forEach(item => {
+            const n = Math.min(left, item.qty);
+            if (n <= 0) return;
+            freeQty.set(itemKey(item), n);
+            saving += n * item.price;
+            left -= n;
+        });
+        return {
+            premiumCount,
+            unlocked,
+            premiumToGo: Math.max(LINK_BUNDLE.premiumNeeded - premiumCount, 0),
+            freeUsed: unlocked ? LINK_BUNDLE.freeClassic - left : 0,
+            freeLeft: left,
+            freeQty,
+            saving: Math.round(saving * 100) / 100,
+        };
+    }
+
+    /** The progress line at the top of the cart, or null before any Premium link is in it. */
+    function bundleMessage(b) {
+        const { premiumNeeded, freeClassic } = LINK_BUNDLE;
+        if (!b.unlocked) {
+            if (b.premiumCount === 0) return null;
+            return `${b.premiumCount}/${premiumNeeded} Premium links. Add ${b.premiumToGo} more Premium or Dangling link${b.premiumToGo === 1 ? '' : 's'} to get ${freeClassic} Classic links free.`;
+        }
+        if (b.freeLeft > 0) return `You can now pick ${freeClassic} free Classic links (Plain, Colored, Concave or Outline links). ${b.freeLeft} of ${freeClassic} left.`;
+        return `All ${freeClassic} free Classic links picked. You save ${b.saving.toFixed(2)} AED.`;
+    }
+
+    /** Same as the builder's src/lib/promoRules.ts: delivery never counts towards a minimum spend. */
+    function minSpendProblem(code, minSpend, itemsTotal) {
+        if (!minSpend || Math.round(itemsTotal * 100) / 100 >= minSpend) return null;
+        const more = Math.round((minSpend - itemsTotal) * 100) / 100;
+        return `${code} needs at least AED ${minSpend.toFixed(2)} of items (delivery doesn't count). Add AED ${more.toFixed(2)} more to use it.`;
+    }
 
     function readCart() {
         try {
@@ -31,9 +101,15 @@
     }
 
     let cart = readCart();
+    let bundleWasUnlocked = workOutBundle().unlocked;
 
     function persist() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch {}
+        // The 10th Premium link just went in: say the Classic links are free now
+        const unlocked = workOutBundle().unlocked;
+        if (unlocked && !bundleWasUnlocked) showBundlePopup();
+        if (!unlocked) hideBundlePopup();
+        bundleWasUnlocked = unlocked;
         renderItems();
         updateBadge();
         window.dispatchEvent(new CustomEvent('navillera-cart-updated'));
@@ -119,13 +195,27 @@
         return cart.reduce((sum, i) => sum + i.price * i.qty, 0);
     }
 
+    /** The items after the free bundle links - what a promo code's minimum spend and % go by. */
+    function cartItemsTotal() {
+        return Math.max(Math.round((cartSubtotal() - workOutBundle().saving) * 100) / 100, 0);
+    }
+
+    function promoProblem() {
+        return appliedPromo ? minSpendProblem(appliedPromo.code, appliedPromo.minSpend, cartItemsTotal()) : null;
+    }
+
+    /** The applied code, while the cart reaches its minimum spend. */
+    function activePromo() {
+        return appliedPromo && !promoProblem() ? appliedPromo : null;
+    }
+
     function cartDiscount() {
-        if (!appliedPromo) return 0;
-        return cartSubtotal() * appliedPromo.percent;
+        const promo = activePromo();
+        return promo ? Math.round(cartItemsTotal() * promo.percent * 100) / 100 : 0;
     }
 
     function cartTotalAfterDiscount() {
-        return Math.max(cartSubtotal() - cartDiscount(), 0);
+        return Math.max(cartItemsTotal() - cartDiscount(), 0);
     }
 
     // --- Line icons (same set and style as the charm builder's Icon.tsx): 24px grid,
@@ -192,7 +282,7 @@
     function describeDelivery(option, address) {
         if (option.method === 'pickup') return `Pick up: ${option.detail}`;
         if (option.method === 'metro') return `Metro meet-up: ${option.title} (${option.detail})`;
-        return `Home delivery (Jeebly) — Address: ${address.trim()}`;
+        return `Home delivery (Jeebly), Address: ${address.trim()}`;
     }
 
     /** A big tap-to-choose card that behaves like a radio button. */
@@ -231,7 +321,7 @@
 
             <div class="cart-drawer__items" id="cartItems"></div>
             <p class="cart-drawer__empty" id="cartEmptyMsg" hidden>
-                Your cart is empty — browse the <a href="collection.html?category=links">charm collection</a> to add some.
+                Your cart is empty. Browse the <a href="collection.html?category=links">charm collection</a> to add some.
             </p>
 
             <div class="cart-drawer__summary" id="cartSummary">
@@ -244,6 +334,9 @@
                 </div>
                 <p class="cart-promo__msg" id="cartPromoMsg" role="status" aria-live="polite"></p>
 
+                <div class="cart-drawer__row cart-drawer__row--discount" id="cartBundleRow" hidden>
+                    <span id="cartBundleLabel">Free Classic links</span><span id="cartBundleValue">-0.00 AED</span>
+                </div>
                 <div class="cart-drawer__row cart-drawer__row--discount" id="cartDiscountRow" hidden>
                     <span>Discount</span><span id="cartDiscountValue">-0.00 AED</span>
                 </div>
@@ -307,8 +400,9 @@
                 <div class="cart-form__totals">
                     <h3 class="cart-form__totals-heading">Price Details</h3>
                     <div class="cart-drawer__row"><span>Charms</span><span id="cartFormSubtotal">0.00 AED</span></div>
+                    <div class="cart-drawer__row cart-drawer__row--discount" id="cartFormBundleRow" hidden><span id="cartFormBundleLabel">Free Classic links</span><span id="cartFormBundleValue">-0.00 AED</span></div>
                     <div class="cart-drawer__row cart-drawer__row--discount" id="cartFormDiscountRow" hidden><span>Discount</span><span id="cartFormDiscountValue">-0.00 AED</span></div>
-                    <div class="cart-drawer__row"><span>Delivery</span><span id="cartDeliveryFeeValue">—</span></div>
+                    <div class="cart-drawer__row"><span>Delivery</span><span id="cartDeliveryFeeValue">Not chosen</span></div>
                     <div class="cart-drawer__row cart-drawer__row--total"><span>Total to pay</span><span id="cartTotalValue">0.00 AED</span></div>
                 </div>
 
@@ -326,6 +420,7 @@
         document.body.appendChild(overlayEl);
         document.body.appendChild(drawerEl);
         buildToast();
+        buildBundlePopup();
 
         itemsEl = drawerEl.querySelector('#cartItems');
         emptyMsgEl = drawerEl.querySelector('#cartEmptyMsg');
@@ -386,14 +481,13 @@
                     promoMsgEl.textContent = result.error || "That code isn't valid.";
                     promoMsgEl.className = 'cart-promo__msg cart-promo__msg--error';
                 } else {
-                    appliedPromo = { code: result.code, percent: result.percent };
-                    promoMsgEl.textContent = `"${result.code}" applied — ${Math.round(result.percent * 100)}% off!`;
-                    promoMsgEl.className = 'cart-promo__msg cart-promo__msg--success';
+                    // The message (applied, or how much more to add) is written by renderItems()
+                    appliedPromo = { code: result.code, percent: result.percent, minSpend: result.minSpend || null };
                 }
                 renderItems();
             })
             .catch(() => {
-                promoMsgEl.textContent = "We couldn't check the code right now — please try again.";
+                promoMsgEl.textContent = "We couldn't check the code right now. Please try again.";
                 promoMsgEl.className = 'cart-promo__msg cart-promo__msg--error';
             })
             .finally(() => { promoApplyBtnEl.disabled = false; });
@@ -415,8 +509,24 @@
         emptyMsgEl.hidden = !isEmpty;
         summaryEl.hidden = isEmpty;
 
+        const bundle = workOutBundle();
+        const bundleText = bundleMessage(bundle);
+        if (bundleText) {
+            const note = document.createElement('p');
+            note.className = 'cart-bundle' + (bundle.unlocked ? ' cart-bundle--unlocked' : '');
+            note.setAttribute('role', 'status');
+            note.innerHTML = iconSvg('sparkles', 'cart-icon--accent');
+            note.appendChild(document.createElement('span')).textContent = bundleText;
+            itemsEl.appendChild(note);
+        }
+
         cart.forEach(item => {
             const key = itemKey(item);
+            const free = bundle.freeQty.get(key) || 0;
+            const fullPrice = (item.price * item.qty).toFixed(2);
+            const priceHtml = free > 0
+                ? `<s class="cart-item__was">${fullPrice} AED</s> ${(item.price * (item.qty - free)).toFixed(2)} AED <span class="cart-item__free">${free === item.qty ? 'Free' : `${free} free`}</span>`
+                : `${fullPrice} AED`;
             const row = document.createElement('div');
             row.className = 'cart-item';
             row.innerHTML = `
@@ -431,7 +541,7 @@
                         <span class="cart-item__qty-value">${item.qty}</span>
                         <button type="button" class="cart-item__qty-btn" data-action="inc">+</button>
                     </div>
-                    <span class="cart-item__price">${(item.price * item.qty).toFixed(2)} AED</span>
+                    <span class="cart-item__price">${priceHtml}</span>
                 </div>
             `;
             row.querySelector('[data-action="dec"]').addEventListener('click', () => setQty(key, item.qty - 1));
@@ -443,6 +553,14 @@
         const subtotal = cartSubtotal();
         const discount = cartDiscount();
         if (subtotalValueEl) subtotalValueEl.textContent = `${subtotal.toFixed(2)} AED`;
+        showBundleRow(drawerEl.querySelector('#cartBundleRow'), bundle);
+
+        // Promo message: applied, or how much more the cart needs for the code's minimum spend
+        if (appliedPromo && promoMsgEl) {
+            const problem = promoProblem();
+            promoMsgEl.textContent = problem || `"${appliedPromo.code}" applied: ${Math.round(appliedPromo.percent * 100)}% off!`;
+            promoMsgEl.className = 'cart-promo__msg ' + (problem ? 'cart-promo__msg--error' : 'cart-promo__msg--success');
+        }
         if (discountRowEl) discountRowEl.hidden = discount <= 0;
         if (discountValueEl) discountValueEl.textContent = `-${discount.toFixed(2)} AED`;
         if (summaryTotalValueEl) summaryTotalValueEl.textContent = `${cartTotalAfterDiscount().toFixed(2)} AED`;
@@ -450,8 +568,17 @@
         updateFormTotals();
     }
 
+    /** "Free Classic links (8)  -28.00 AED", shown once some links are free. */
+    function showBundleRow(row, bundle) {
+        if (!row) return;
+        row.hidden = bundle.saving <= 0;
+        row.firstElementChild.textContent = `Free Classic links (${bundle.freeUsed})`;
+        row.lastElementChild.textContent = `-${bundle.saving.toFixed(2)} AED`;
+    }
+
     function updateFormTotals() {
         if (!formEl) return;
+        showBundleRow(formEl.querySelector('#cartFormBundleRow'), workOutBundle());
         const subtotal = cartSubtotal();
         const discount = cartDiscount();
         const fee = getDeliveryFee();
@@ -459,7 +586,7 @@
         formEl.querySelector('#cartFormSubtotal').textContent = `${subtotal.toFixed(2)} AED`;
         if (formDiscountRowEl) formDiscountRowEl.hidden = discount <= 0;
         if (formDiscountValueEl) formDiscountValueEl.textContent = `-${discount.toFixed(2)} AED`;
-        deliveryFeeValueEl.textContent = getDeliveryOption() ? formatFee(fee) : '—';
+        deliveryFeeValueEl.textContent = getDeliveryOption() ? formatFee(fee) : 'Not chosen';
         totalValueEl.textContent = `${total.toFixed(2)} AED`;
         const submitBtn = document.getElementById('cartFormSubmitBtn');
         if (submitBtn && !submitBtn.disabled) submitBtn.textContent = paymentMethod === 'ziina' ? 'Continue to payment' : 'Place my order';
@@ -558,7 +685,44 @@
         });
     }
 
+    // --- "You can now pick 8 free Classic links" popup ---
+    let bundlePopEl, bundlePopTimer;
+
+    function buildBundlePopup() {
+        bundlePopEl = document.createElement('div');
+        bundlePopEl.className = 'cart-bundle-pop';
+        bundlePopEl.setAttribute('role', 'status');
+        bundlePopEl.setAttribute('aria-live', 'polite');
+        bundlePopEl.innerHTML = `
+            <div class="cart-bundle-pop__row">
+                <span class="cart-bundle-pop__icon" aria-hidden="true">${iconSvg('sparkles')}</span>
+                <div>
+                    <p class="cart-bundle-pop__title">Bundle unlocked!</p>
+                    <p class="cart-bundle-pop__text">You can now pick ${LINK_BUNDLE.freeClassic} free Classic links! Any Plain, Colored, Concave or Outline links you add (up to ${LINK_BUNDLE.freeClassic}) are on us.</p>
+                </div>
+            </div>
+            <button type="button" class="cart-btn cart-btn--primary cart-bundle-pop__btn">Got it</button>
+        `;
+        bundlePopEl.querySelector('.cart-bundle-pop__btn').addEventListener('click', hideBundlePopup);
+        document.body.appendChild(bundlePopEl);
+    }
+
+    function showBundlePopup() {
+        if (!bundlePopEl) return;
+        hideToast();
+        bundlePopEl.classList.add('is-visible');
+        clearTimeout(bundlePopTimer);
+        bundlePopTimer = setTimeout(hideBundlePopup, 8000);
+    }
+
+    function hideBundlePopup() {
+        if (!bundlePopEl) return;
+        bundlePopEl.classList.remove('is-visible');
+        clearTimeout(bundlePopTimer);
+    }
+
     function showToast(label) {
+        if (bundlePopEl && bundlePopEl.classList.contains('is-visible')) return;
         toastLabelEl.textContent = label;
         toastEl.classList.add('is-visible');
         clearTimeout(toastHideTimer);
@@ -603,7 +767,7 @@
             notes: data.notes || '',
             deliveryOptionId: option.id,
             paymentMethod,
-            promoCode: appliedPromo ? appliedPromo.code : '',
+            promoCode: activePromo() ? appliedPromo.code : '',
             items: cart.map(i => ({ subcollection: i.subcollection, file: i.file, qty: i.qty })),
             website: data.website || '',
             turnstileToken: humanCheck ? humanCheck.getToken() : '',
@@ -617,7 +781,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body),
         })
-            .then(res => res.json().catch(() => ({ success: false, error: 'No answer from the server — please try again.' })))
+            .then(res => res.json().catch(() => ({ success: false, error: 'No answer from the server. Please try again.' })))
             .finally(() => { if (humanCheck) humanCheck.reset(); });
     }
 
@@ -625,7 +789,7 @@
     function handlePromoRefused(result) {
         if (!result.promoInvalid) return false;
         dropPromo(result.error);
-        statusEl.textContent = `${result.error} The code has been removed — press the button again to continue without it.`;
+        statusEl.textContent = `${result.error} The code has been removed. Press the button again to continue without it.`;
         statusEl.className = 'cart-order-status cart-order-status--error';
         return true;
     }
@@ -666,8 +830,8 @@
 
         const messages = {
             success: ['Payment successful!', "Thank you! Your order is confirmed. We'll message you on WhatsApp soon."],
-            cancel: ['Payment canceled', 'No payment was taken. Your cart is still saved — you can try again, or choose Cash on Delivery or Bank Transfer.'],
-            failed: ['Payment failed', 'No payment was taken. Your cart is still saved — please try again or choose another way to pay.'],
+            cancel: ['Payment canceled', 'No payment was taken. Your cart is still saved. You can try again, or choose Cash on Delivery or Bank Transfer.'],
+            failed: ['Payment failed', 'No payment was taken. Your cart is still saved. Please try again or choose another way to pay.'],
         };
         const message = messages[outcome];
         if (!message) return;
@@ -749,8 +913,8 @@
             .catch((err) => {
                 console.error('Order failed to send:', err);
                 statusEl.textContent = (err && err.message && err.message !== 'Failed to fetch')
-                    ? err.message + ' — or DM us on Instagram.'
-                    : 'Something went wrong sending your order — please try again or DM us on Instagram.';
+                    ? err.message + ' You can also DM us on Instagram.'
+                    : 'Something went wrong sending your order. Please try again or DM us on Instagram.';
                 statusEl.className = 'cart-order-status cart-order-status--error';
             })
             .finally(() => {
@@ -769,6 +933,7 @@
             cart.forEach(item => {
                 const now = latest.get(itemKey(item));
                 if (now && now.price !== item.price) { item.price = now.price; changed = true; }
+                if (now && now.group && now.group !== item.group) { item.group = now.group; changed = true; }
             });
             if (changed) persist();
         });

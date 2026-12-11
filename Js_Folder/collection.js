@@ -78,7 +78,7 @@
     }
 
     /* ==========================================================
-       BUILDERS — charm tiles & subcollection sections
+       BUILDERS - charm tiles & subcollection sections
        ========================================================== */
 
     function buildTile(item, matClass, sub) {
@@ -87,7 +87,7 @@
         const addable = !item.soldOut;
 
         tile.className = `charm-tile ${matClass}${hasPhoto ? ' has-photo' : ''}${item.soldOut ? ' is-sold-out' : ''}${addable ? ' is-addable' : ''}`;
-        tile.title = item.soldOut ? `${item.label} — Sold out` : `Tap to add ${item.label} to cart`;
+        tile.title = item.soldOut ? `${item.label} (sold out)` : `Tap to add ${item.label} to cart`;
         tile.dataset.label = item.label.toLowerCase();
 
         // --- Add-to-cart behaviour ---
@@ -103,6 +103,7 @@
                     label: item.label,
                     price: item.price ?? sub.price,
                     subcollection: sub.name,
+                    group: item.group || null,
                     img: item.file ? charmImageUrl(item.file) : null,
                 }, tile.querySelector('.charm-photo'));
             };
@@ -241,7 +242,7 @@
         // Unknown category
         if (!meta || !data) {
             titleEl.textContent = 'Collection Not Found';
-            blurbEl.textContent = "We couldn't find that collection — pick one from the homepage.";
+            blurbEl.textContent = "We couldn't find that collection. Pick one from the homepage.";
             crumbEl.textContent = 'Collections';
             if (toolbarEl) toolbarEl.hidden = true;
             emptyEl.hidden = false;
@@ -357,7 +358,7 @@
     }
 
     /* ==========================================================
-       JUMP NAV — scroll fade & custom scrollbar
+       JUMP NAV - scroll fade & custom scrollbar
        ========================================================== */
 
     function updateJumpNavThumb() {

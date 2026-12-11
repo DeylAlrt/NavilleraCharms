@@ -1,7 +1,7 @@
 /* ==============================================================
-   BACKUP LIST — products now live in Supabase.
+   BACKUP LIST - products now live in Supabase.
    Add products and change prices, photos, sold out and hiding in the
-   admin panel: https://navillera.vercel.app/admin — the site shows
+   admin panel: https://navillera.vercel.app/admin - the site shows
    them within about a minute (Js_Folder/products.js). This file is
    only used if Supabase can't be reached, so it doesn't need to be
    kept up to date. The section settings below (unit, sortAZ) are
@@ -164,7 +164,7 @@ const SHOP = {
         },
         {
             name: 'Magnet Hearts', price: 12.50,
-            picture: 'Magnet Hearts/Silver_Dangling_Deluxe_Charms  ({n}).png', // two spaces before ( — matches the file names
+            picture: 'Magnet Hearts/Silver_Dangling_Deluxe_Charms  ({n}).png', // two spaces before the bracket, to match the file names
             items: ['Magnet Heart I', 'Magnet Heart II'],
             soldOut: [],
             gold: {
@@ -250,7 +250,7 @@ const SHOP = {
 const CATEGORY_META = {
     links: {
         title: 'Charm Links',
-        blurb: 'Mix, match, and build your own Italian charm bracelet — one link at a time.'
+        blurb: 'Mix, match, and build your own Italian charm bracelet, one link at a time.'
     },
     bracelets: {
         title: 'Bracelets',
@@ -269,7 +269,7 @@ const CATEGORY_META = {
 function buildItems(list, sectionName) {
     const soldOut = list.soldOut || [];
     soldOut.filter(name => !list.items.includes(name)).forEach(name => {
-        console.warn(`[catalogue] "${name}" is in soldOut but not in the items of "${sectionName}" — check the spelling.`);
+        console.warn(`[catalogue] "${name}" is in soldOut but not in the items of "${sectionName}". Check the spelling.`);
     });
 
     // Picture numbers count up from startAt, jumping over any numbers in `skip`

@@ -1,18 +1,18 @@
 # Dev Notes
 
-## EmailJS setup — two separate accounts
+## EmailJS setup - two separate accounts
 
 There are **two separate EmailJS accounts** in play, because the free tier
 caps out at 2 templates per account:
 
-- **`navillera` account** — owns `service_vc0fhb9` / `template_ljnicp3`.
+- **`navillera` account** - owns `service_vc0fhb9` / `template_ljnicp3`.
   Used by `Js_Folder/contact-form.js` for the plain "Send Us an Email"
   forms on about-us.html/FAQs.html.
-- **`alertadale@gmail.com` account** — owns `service_ff6chqi` /
+- **`alertadale@gmail.com` account** - owns `service_ff6chqi` /
   `template_k1boxcg` / its own Public Key. Used by `Js_Folder/cart.js` for
   the order-confirmation email sent from the collection page's cart flow.
 
-Templates, services, and public keys never work across accounts — a
+Templates, services, and public keys never work across accounts - a
 template ID from one account is meaningless when sent through another
 account's service/key. That's why `cart.js` calls `emailjs.send()` with an
 explicit 4th-argument override (`{ publicKey: EMAILJS_ORDER_PUBLIC_KEY }`)
@@ -28,7 +28,7 @@ Reconnect Account. This is unrelated to any code change.
 The order-confirmation template (`template_k1boxcg`) expects a field
 called `items_html`, populated by `buildOrderItemsHtml()` in `cart.js`. It
 must be inserted into the template using **triple**-brace Mustache syntax
-(`{{{items_html}}}`), not double braces — double braces HTML-escape the
+(`{{{items_html}}}`), not double braces - double braces HTML-escape the
 content, which prints the raw `<table>` markup as visible text instead of
 rendering it as the photo grid.
 
@@ -66,13 +66,13 @@ rendering it as the photo grid.
 
 ## Security note
 
-Nothing in this static site is a real secret — the EmailJS public keys,
+Nothing in this static site is a real secret - the EmailJS public keys,
 service IDs, and template IDs are all meant to be public (same category as
 a Stripe *publishable* key), and there's no way to hide them from a static
 site's visitors anyway since the browser has to receive them to make the
 request. The real EmailJS-side protections are: domain-restrict the
 account(s) under Account → Security so the keys only work from the actual
 site's origin, and keep reCAPTCHA on for both templates. The one credential
-in this whole project that's an actual secret — the Ziina payment API key,
-for the separate charm-builder Next.js app — lives only in that app's
+in this whole project that's an actual secret - the Ziina payment API key,
+for the separate charm-builder Next.js app - lives only in that app's
 server-side code and must never be moved into any client-side file.

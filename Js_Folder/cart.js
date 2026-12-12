@@ -632,6 +632,7 @@
     function findMissingStep(data) {
         const option = getDeliveryOption();
         if (!data.email || !data.phone || !data.name) return 'Please fill in your email, WhatsApp number and name (step 1).';
+        if (data.phone.replace(/\D/g, '').length < 7) return 'Please type your full WhatsApp number with the country code (step 1), e.g. 971 50 123 4567.';
         if (!deliveryMethod) return 'Please choose how you want to get your order (step 2).';
         if (!option) return 'Please choose a metro station (step 2).';
         if (option.needsAddress && !(data.address || '').trim()) return 'Please type your home address (step 2).';

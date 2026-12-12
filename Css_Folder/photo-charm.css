@@ -1,0 +1,273 @@
+/* ==============================================================
+   PHOTO CHARMS: the "add your photo" sheet (Js_Folder/photo-charm.js)
+   A bottom sheet on phones, a centred card on bigger screens.
+   ============================================================== */
+.pc-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 5002;   /* above the "Added to cart" toast (cart.css) */
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-family: 'Poppins', system-ui, sans-serif;
+    color: #1c2b4b;
+}
+
+.pc-sheet__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 18, 40, 0.45);
+    backdrop-filter: blur(6px);
+    touch-action: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.pc-sheet__panel {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    max-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #ffffff;
+    border-radius: 26px 26px 0 0;
+    box-shadow: 0 -10px 40px rgba(7, 18, 40, 0.18);
+    padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+    /* Phones: slides up from the bottom, and back down when closed */
+    transform: translateY(100%);
+    transition: transform 0.26s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.pc-sheet.is-open .pc-sheet__backdrop { opacity: 1; }
+.pc-sheet.is-open .pc-sheet__panel {
+    transform: none;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The charm pops in once the sheet is up */
+.pc-sheet.is-open .pc-stage { animation: pc-pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both; }
+
+@keyframes pc-photo-in {
+    from { opacity: 0; scale: 1.08; }
+    to { opacity: 1; scale: 1; }
+}
+
+@keyframes pc-pop-in {
+    from { opacity: 0; transform: scale(0.4); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Bigger screens: a card that pops in */
+@media (min-width: 640px) {
+    .pc-sheet { align-items: center; padding: 16px; }
+    .pc-sheet__panel {
+        border-radius: 26px;
+        transform: translateY(16px) scale(0.94);
+        opacity: 0;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .pc-sheet.is-open .pc-sheet__panel {
+        transform: none;
+        opacity: 1;
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+}
+
+.pc-sheet__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.pc-sheet__head > div { flex: 1; min-width: 0; }
+
+.pc-sheet__title {
+    margin: 0;
+    font-family: 'Source Serif 4', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1.35rem;
+    line-height: 1.2;
+}
+
+.pc-sheet__price {
+    margin: 2px 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #2d79ba;
+}
+
+.pc-sheet__close {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #1c2b4b;
+    font-size: 1.7rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.pc-sheet__close:hover { background: #eef4fb; }
+
+.pc-sheet__stage-wrap {
+    border-radius: 18px;
+    background: linear-gradient(180deg, #eef4fb, #ffffff);
+    padding: 12px 6%;
+}
+
+/* The picture the photo goes in */
+.pc-stage {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    touch-action: none;
+    transition: translate 0.12s ease-out;   /* the locket moving to the middle as it opens */
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.pc-stage.has-photo { cursor: grab; }
+.pc-stage.has-photo:active { cursor: grabbing; }
+
+.pc-stage__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition: opacity 0.06s linear;
+}
+
+.pc-stage__window {
+    position: absolute;
+    overflow: hidden;
+}
+
+.pc-stage__window--empty { background: #dbe8f5; }
+
+.pc-stage__photo {
+    animation: pc-photo-in 0.4s ease-out both;
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+/* The open locket's heart: the photo only shows inside it */
+.pc-stage__heart {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+}
+
+.pc-stage__add {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: #1c2b4b;
+    cursor: pointer;
+}
+
+.pc-stage__add svg { width: 22%; max-width: 48px; height: auto; }
+.pc-stage__add[hidden] { display: none; }
+
+.pc-sheet__hint {
+    min-height: 3.3rem;
+    margin-top: 12px;
+    text-align: center;
+}
+
+.pc-sheet__hint strong,
+.pc-sheet__hint span { display: block; }
+.pc-sheet__hint strong { font-weight: 600; }
+.pc-sheet__hint span { font-size: 0.88rem; color: #5a6b85; }
+
+.pc-sheet__pick {
+    margin: 0 auto;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.pc-sheet__zoom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    color: #5a6b85;
+    font-weight: 700;
+}
+
+.pc-sheet__zoom[hidden] { display: none; }
+.pc-sheet__zoom input { flex: 1; accent-color: #1c2b4b; }
+
+.pc-sheet__error {
+    margin: 12px 0 0;
+    text-align: center;
+    font-size: 0.88rem;
+    color: #d1293d;
+}
+
+.pc-sheet__actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.pc-btn {
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.pc-btn:hover { transform: translateY(-1px); }
+.pc-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+.pc-btn[hidden] { display: none; }
+
+.pc-btn--main {
+    flex: 1;
+    border: 0;
+    background: #1c2b4b;
+    color: #ffffff;
+}
+
+.pc-btn--main:hover:not(:disabled) { background: #a7c7e7; color: #1c2b4b; }
+
+.pc-btn--ghost {
+    border: 2px solid rgba(28, 43, 75, 0.2);
+    background: #ffffff;
+    color: #1c2b4b;
+    font-weight: 600;
+}
+
+.pc-btn--ghost:hover:not(:disabled) { background: #eef4fb; }
+
+.pc-sheet button:focus-visible,
+.pc-sheet input:focus-visible {
+    outline: 3px solid #2d79ba;
+    outline-offset: 2px;
+}
+
+
+/* A photo charm in the cart: "With your photo" instead of the quantity buttons */
+.cart-item__photo-note {
+    font-size: 0.85rem;
+    color: #5a6b85;
+}

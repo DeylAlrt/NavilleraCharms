@@ -67,6 +67,20 @@
     });
 })();
 
+// Photo Charm banner: plays its motion (style.css) once it scrolls into view
+(function () {
+    const banner = document.querySelector('.photo-banner');
+    if (!banner) return;
+    if (!('IntersectionObserver' in window)) return;
+    banner.classList.add('is-ready');
+    const observer = new IntersectionObserver((entries) => {
+        if (!entries.some(e => e.isIntersecting)) return;
+        observer.disconnect();
+        requestAnimationFrame(() => banner.classList.add('is-in'));
+    }, { threshold: 0.25 });
+    observer.observe(banner);
+})();
+
 const grid = document.querySelector('.collections__grid');
 const dots = document.querySelectorAll('.dot');
 

@@ -76,6 +76,9 @@ window.NavilleraProducts = (function () {
     function toCatalogue(rows) {
         const shop = (typeof SHOP !== 'undefined') ? SHOP : {};
         const settings = {};      // section name → { unit, sortAZ, order }
+        // The photo charms come first on Charm Links
+        settings['Locket Links'] = { order: -2 };
+        settings['Photo Charms'] = { order: -1 };
         let order = 0;
         Object.values(shop).forEach(sections => sections.forEach(s => {
             settings[s.name] = { unit: s.unit, sortAZ: !!s.sortAZ, order: order++ };

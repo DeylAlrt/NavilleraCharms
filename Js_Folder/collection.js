@@ -63,7 +63,7 @@
     // Items are either { label, soldOut, file } objects or strings ("Label*" = sold out)
     function parseItem(raw) {
         if (raw && typeof raw === 'object') {
-            return { label: raw.label, soldOut: !!raw.soldOut, file: raw.file || null, price: raw.price };
+            return { label: raw.label, soldOut: !!raw.soldOut, file: raw.file || null, price: raw.price, group: raw.group || null };
         }
         const soldOut = raw.trim().endsWith('*');
         const label = soldOut ? raw.trim().slice(0, -1).trim() : raw.trim();
@@ -98,14 +98,21 @@
 
             const addToCart = () => {
                 if (!window.NavilleraCart) return;
-                window.NavilleraCart.add({
+                const product = {
                     file: item.file,
                     label: item.label,
                     price: item.price ?? sub.price,
                     subcollection: sub.name,
                     group: item.group || null,
                     img: item.file ? charmImageUrl(item.file) : null,
-                }, tile.querySelector('.charm-photo'));
+                };
+                // A photo charm asks for the customer's photo first (Js_Folder/photo-charm.js)
+                const photoCharm = window.NavilleraPhotoCharm;
+                if (photoCharm && photoCharm.kindOf(product.group)) {
+                    photoCharm.open(product, tile.querySelector('.charm-photo'));
+                    return;
+                }
+                window.NavilleraCart.add(product, tile.querySelector('.charm-photo'));
             };
 
             tile.addEventListener('click', addToCart);
@@ -264,8 +271,10 @@
 
         // Subcollection sections + matching jump-nav chips
         // Sections (and their jump-nav chips) are shown by price, lowest first;
-        // sections with the same price keep their order from catalogue-data.js
-        const sorted = [...data].sort((a, b) => a.price - b.price);
+        // sections with the same price keep their order from catalogue-data.js.
+        // Pinned sections (a negative order in products.js, e.g. the photo charms) come first.
+        const pinned = sub => Math.min(sub.order ?? 0, 0);
+        const sorted = [...data].sort((a, b) => pinned(a) - pinned(b) || a.price - b.price);
 
         sorted.forEach(sub => {
             const { section, slug } = buildSubcollection(sub);

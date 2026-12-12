@@ -94,7 +94,8 @@
             // Pictures are always made fresh from the product's photo name, so carts
             // saved before the pictures moved to Supabase Storage still show them
             const pictureUrl = window.NavilleraProducts && window.NavilleraProducts.pictureUrl;
-            return pictureUrl ? parsed.map(item => (item && item.file ? { ...item, img: pictureUrl(item.file) } : item)) : parsed;
+            // (a photo charm keeps its own picture: the charm with the customer's photo in it)
+            return pictureUrl ? parsed.map(item => (item && item.file && !item.photo ? { ...item, img: pictureUrl(item.file) } : item)) : parsed;
         } catch {
             return [];
         }
@@ -115,20 +116,26 @@
         window.dispatchEvent(new CustomEvent('navillera-cart-updated'));
     }
 
-    function itemKey(item) {
+    /** The product's key, "<section>::<file>" (the same for every photo charm of a product). */
+    function baseKey(item) {
         return `${item.subcollection}::${item.file}`;
     }
 
+    /** A cart line's key: every photo charm is its own line (its own photo). */
+    function itemKey(item) {
+        return item.photo ? `${baseKey(item)}::${item.photo.path}` : baseKey(item);
+    }
+
+    /** How many of a product ("<section>::<file>") are in the cart. */
     function getQty(key) {
-        const item = cart.find(i => itemKey(i) === key);
-        return item ? item.qty : 0;
+        return cart.filter(i => baseKey(i) === key).reduce((sum, i) => sum + i.qty, 0);
     }
 
     // `fromEl` (optional) is the tapped charm's picture: a copy of it flies
     // into the cart icon, then the icon bounces (Css_Folder/interactions.css).
     function addToCart(item, fromEl) {
         const key = itemKey(item);
-        const existing = cart.find(i => itemKey(i) === key);
+        const existing = !item.photo && cart.find(i => itemKey(i) === key);
         if (existing) {
             existing.qty += 1;
         } else {
@@ -535,17 +542,19 @@
                 <div class="cart-item__info">
                     <span class="cart-item__label">${item.label}</span>
                     <span class="cart-item__sub">${item.subcollection}</span>
-                    <div class="cart-item__qty-row">
+                    ${item.photo ? '<span class="cart-item__photo-note">With your photo</span>' : `<div class="cart-item__qty-row">
                         <span class="cart-item__qty-text">Qty:</span>
                         <button type="button" class="cart-item__qty-btn" data-action="dec">&minus;</button>
                         <span class="cart-item__qty-value">${item.qty}</span>
                         <button type="button" class="cart-item__qty-btn" data-action="inc">+</button>
-                    </div>
+                    </div>`}
                     <span class="cart-item__price">${priceHtml}</span>
                 </div>
             `;
-            row.querySelector('[data-action="dec"]').addEventListener('click', () => setQty(key, item.qty - 1));
-            row.querySelector('[data-action="inc"]').addEventListener('click', () => setQty(key, item.qty + 1));
+            if (!item.photo) {
+                row.querySelector('[data-action="dec"]').addEventListener('click', () => setQty(key, item.qty - 1));
+                row.querySelector('[data-action="inc"]').addEventListener('click', () => setQty(key, item.qty + 1));
+            }
             row.querySelector('.cart-item__remove').addEventListener('click', () => removeFromCart(key));
             itemsEl.appendChild(row);
         });
@@ -769,7 +778,7 @@
             deliveryOptionId: option.id,
             paymentMethod,
             promoCode: activePromo() ? appliedPromo.code : '',
-            items: cart.map(i => ({ subcollection: i.subcollection, file: i.file, qty: i.qty })),
+            items: cart.map(i => ({ subcollection: i.subcollection, file: i.file, qty: i.qty, ...(i.photo ? { photo: { path: i.photo.path, crop: i.photo.crop } } : {}) })),
             website: data.website || '',
             turnstileToken: humanCheck ? humanCheck.getToken() : '',
         };
@@ -932,7 +941,7 @@
             const latest = window.NavilleraProducts.byCartKey(rows);
             let changed = false;
             cart.forEach(item => {
-                const now = latest.get(itemKey(item));
+                const now = latest.get(baseKey(item));
                 if (now && now.price !== item.price) { item.price = now.price; changed = true; }
                 if (now && now.group && now.group !== item.group) { item.group = now.group; changed = true; }
             });

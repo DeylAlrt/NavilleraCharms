@@ -60,13 +60,16 @@ body.cart-open {
     z-index: 4001;
     display: flex;
     flex-direction: column;
-    transition: right 0.3s ease-in-out;
+    transition: right 0.3s ease-in-out, visibility 0s linear 0.3s;
+    visibility: hidden;   /* closed: off the page, so it can't be swiped into view sideways */
     font-family: 'Poppins', sans-serif;
 }
 
 .cart-drawer.is-open {
     right: 0;
     box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25);
+    visibility: visible;
+    transition-delay: 0s;
 }
 
 .cart-drawer__header {

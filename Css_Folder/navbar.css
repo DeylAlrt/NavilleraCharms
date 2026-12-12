@@ -296,14 +296,17 @@ body.menu-open {
     border-radius: 0 24px 24px 0;
     box-shadow: none; /* shadow only while open. Otherwise it bleeds onto the page edge */
     z-index: 2000;
-    transition: right var(--anim-speed) ease-in-out, transform var(--anim-speed) ease-in-out;
+    transition: right var(--anim-speed) ease-in-out, transform var(--anim-speed) ease-in-out, visibility 0s linear var(--anim-speed);
     transform: translateX(0);
+    visibility: hidden;   /* closed: off the page, so it can't be swiped into view sideways */
 }
 
 .mobile-sidebar.active {
     right: 0;
     transform: translateX(0);
     box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25);
+    visibility: visible;
+    transition-delay: 0s;
 }
 
 .sidebar-content {

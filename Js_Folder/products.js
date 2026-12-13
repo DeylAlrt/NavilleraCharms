@@ -8,6 +8,7 @@
 // NavilleraProducts.toCatalogue(rows) → the same shape as CATALOGUE in
 // catalogue-data.js, so the collection page draws them the same way.
 // NavilleraProducts.pictureUrl(file) → a product's small picture (collection tiles, cart).
+// NavilleraProducts.photoUrl(file) → its big photo (the bracelet cards).
 window.NavilleraProducts = (function () {
     // Public on purpose: this key can only read products that aren't hidden.
     const SUPABASE_URL = 'https://bdmblwuvbcfosadnmskv.supabase.co';
@@ -21,9 +22,17 @@ window.NavilleraProducts = (function () {
         const base = file.replace(/\.(png|jpe?g|webp)$/i, '').split('/').map(encodeURIComponent).join('/');
         return `${PICTURES_URL}/thumbs/${base}.webp`;
     }
+    /** The big copy (1080 px or so): the bracelet cards and their popup (Js_Folder/bracelets.js). */
+    function photoUrl(file) {
+        if (/^https?:\/\//i.test(file)) return file;
+        const base = file.replace(/\.(png|jpe?g|webp)$/i, '').split('/').map(encodeURIComponent).join('/');
+        return `${PICTURES_URL}/photos/${base}.webp`;
+    }
     // builder_category: what the bundle offer goes by (cart.js → LINK_BUNDLE)
-    const COLUMNS = 'name,category,section,builder_category,price_aed,image_path,image_url,sold_out,sort_order';
-    const CACHE_KEY = 'navillera-products-v2';   // v2: rows have builder_category
+    // description: a pre-made bracelet's text in its popup (typed in the admin panel)
+    const BASE_COLUMNS = 'name,category,section,builder_category,price_aed,image_path,image_url,sold_out,sort_order';
+    const COLUMNS = `${BASE_COLUMNS},description`;
+    const CACHE_KEY = 'navillera-products-v3';   // v3: rows have a description
     const CACHE_MS = 60 * 1000;       // a change in Supabase shows within about a minute
     const TIMEOUT_MS = 5000;
 
@@ -44,10 +53,13 @@ window.NavilleraProducts = (function () {
 
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = controller ? setTimeout(() => controller.abort(), TIMEOUT_MS) : null;
-        loading = fetch(`${SUPABASE_URL}/rest/v1/products?select=${COLUMNS}&order=category,section,sort_order`, {
+        const get = columns => fetch(`${SUPABASE_URL}/rest/v1/products?select=${columns}&order=category,section,sort_order`, {
             headers: { apikey: SUPABASE_KEY },
             signal: controller ? controller.signal : undefined,
-        })
+        });
+        loading = get(COLUMNS)
+            // A column Supabase doesn't have yet (400): the products without it, rather than none
+            .then(res => (res.status === 400 ? get(BASE_COLUMNS) : res))
             .then(res => {
                 if (!res.ok) throw new Error('Supabase answered ' + res.status);
                 return res.json();
@@ -107,7 +119,7 @@ window.NavilleraProducts = (function () {
                     unit: set.unit || defaultUnit,
                     sortItems: !!set.sortAZ,
                     order: set.order ?? Infinity,
-                    items: sorted.map(r => ({ label: r.name, file: fileOf(r), soldOut: isSoldOut(r), price: Number(r.price_aed), group: r.builder_category || null })),
+                    items: sorted.map(r => ({ label: r.name, file: fileOf(r), soldOut: isSoldOut(r), price: Number(r.price_aed), group: r.builder_category || null, description: r.description || '' })),
                 };
             };
             const all = Object.values(sections).map(build);
@@ -129,5 +141,5 @@ window.NavilleraProducts = (function () {
         return map;
     }
 
-    return { load, toCatalogue, byCartKey, pictureUrl };
+    return { load, toCatalogue, byCartKey, pictureUrl, photoUrl };
 })();

@@ -121,9 +121,13 @@
         return `${item.subcollection}::${item.file}`;
     }
 
-    /** A cart line's key: every photo charm is its own line (its own photo). */
+    /**
+     * A cart line's key: every photo charm is its own line (its own photo), and
+     * a pre-made bracelet has a line per size (Js_Folder/bracelets.js).
+     */
     function itemKey(item) {
-        return item.photo ? `${baseKey(item)}::${item.photo.path}` : baseKey(item);
+        if (item.photo) return `${baseKey(item)}::${item.photo.path}`;
+        return item.size ? `${baseKey(item)}::size:${item.size}` : baseKey(item);
     }
 
     /** How many of a product ("<section>::<file>") are in the cart. */
@@ -142,7 +146,7 @@
             cart.push({ ...item, qty: 1 });
         }
         persist();
-        showToast(item.label);
+        showToast(item.size ? `${item.label} (${item.sizeLabel})` : item.label);
         flyToCart(fromEl, bumpCartIcon);
     }
 
@@ -542,6 +546,7 @@
                 <div class="cart-item__info">
                     <span class="cart-item__label">${item.label}</span>
                     <span class="cart-item__sub">${item.subcollection}</span>
+                    ${item.size ? `<span class="cart-item__size">Size: <strong>${item.sizeLabel}</strong>${item.sizeDetail ? ` &middot; ${item.sizeDetail}` : ''}</span>` : ''}
                     ${item.photo ? '<span class="cart-item__photo-note">With your photo</span>' : `<div class="cart-item__qty-row">
                         <span class="cart-item__qty-text">Qty:</span>
                         <button type="button" class="cart-item__qty-btn" data-action="dec">&minus;</button>
@@ -778,7 +783,7 @@
             deliveryOptionId: option.id,
             paymentMethod,
             promoCode: activePromo() ? appliedPromo.code : '',
-            items: cart.map(i => ({ subcollection: i.subcollection, file: i.file, qty: i.qty, ...(i.photo ? { photo: { path: i.photo.path, crop: i.photo.crop } } : {}) })),
+            items: cart.map(i => ({ subcollection: i.subcollection, file: i.file, qty: i.qty, ...(i.photo ? { photo: { path: i.photo.path, crop: i.photo.crop } } : {}), ...(i.size ? { size: i.size } : {}) })),
             website: data.website || '',
             turnstileToken: humanCheck ? humanCheck.getToken() : '',
         };

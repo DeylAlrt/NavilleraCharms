@@ -63,7 +63,7 @@
     // Items are either { label, soldOut, file } objects or strings ("Label*" = sold out)
     function parseItem(raw) {
         if (raw && typeof raw === 'object') {
-            return { label: raw.label, soldOut: !!raw.soldOut, file: raw.file || null, price: raw.price, group: raw.group || null };
+            return { label: raw.label, soldOut: !!raw.soldOut, file: raw.file || null, price: raw.price, group: raw.group || null, description: raw.description || '' };
         }
         const soldOut = raw.trim().endsWith('*');
         const label = soldOut ? raw.trim().slice(0, -1).trim() : raw.trim();
@@ -189,9 +189,10 @@
             <span class="subcollection__price"></span>
         `;
 
-        // --- Grid of tiles ---
+        // --- Grid of tiles (pre-made bracelets: big product cards, Js_Folder/bracelets.js) ---
+        const bracelets = currentCategory === 'bracelets' && window.NavilleraBracelets;
         const grid = document.createElement('div');
-        grid.className = 'charm-grid';
+        grid.className = bracelets ? 'bracelet-grid' : 'charm-grid';
 
         const priceEl = header.querySelector('.subcollection__price');
 
@@ -215,7 +216,7 @@
             if (subData.sortItems) items.sort((a, b) => a.label.localeCompare(b.label));
 
             items.forEach(item => {
-                grid.appendChild(buildTile(item, matClass, subData));
+                grid.appendChild(bracelets ? bracelets.card(item, subData) : buildTile(item, matClass, subData));
             });
             syncCartBadges();
         };
@@ -330,6 +331,7 @@
 
     function syncCartBadges() {
         if (!window.NavilleraCart || !window.NavilleraCart.getQty) return;
+        if (window.NavilleraBracelets) window.NavilleraBracelets.syncBadges(resultsEl);
         resultsEl.querySelectorAll('.charm-tile[data-cart-key]').forEach(tile => {
             const badge = tile.querySelector('.charm-tile__add-badge');
             if (!badge) return;
@@ -350,7 +352,7 @@
 
         resultsEl.querySelectorAll('.subcollection').forEach(section => {
             let sectionHasMatch = false;
-            section.querySelectorAll('.charm-tile').forEach(tile => {
+            section.querySelectorAll('.charm-tile, .bracelet-card').forEach(tile => {
                 const matches = !q || tile.dataset.label.includes(q);
                 tile.hidden = !matches;
                 if (matches) sectionHasMatch = true;

@@ -191,6 +191,17 @@ body.cart-open {
     white-space: nowrap;
 }
 
+/* A pre-made bracelet's size (Js_Folder/bracelets.js) */
+.cart-item__size {
+    font-size: 0.85rem;
+    color: #6b7a90;
+}
+
+.cart-item__size strong {
+    font-weight: 600;
+    color: #1c2b4b;
+}
+
 .cart-item__price {
     margin-top: 6px;
     font-size: 1.05rem;

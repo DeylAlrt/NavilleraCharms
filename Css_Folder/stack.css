@@ -1,0 +1,47 @@
+/* ==============================================================
+   STACKING SECTIONS (homepage, Js_Folder/stack.js)
+   One stacking moment, on the way in: the bracelet features stop
+   once they've been seen in full, and the reviews slide up over
+   them like a card laid on top. The features step back as they're
+   covered: a little smaller and darker (--cover, 0 to 1,
+   set by the script). The reviews and the first-order offer are
+   one sheet: they scroll on together, with nothing stacking.
+   ============================================================== */
+
+.stack__panel {
+    position: sticky;
+    top: var(--stick, 0px);     /* set by the script: below the navbar, or higher for a tall one */
+    z-index: 1;
+    transform-origin: 50% 0;
+    transform: scale(calc(1 - var(--cover, 0) * 0.06));
+}
+
+/* The shade that darkens it as it's covered */
+.stack__panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: #000;
+    opacity: calc(var(--cover, 0) * 0.5);
+    pointer-events: none;
+}
+
+/* The sheet that slides over it */
+.stack__over {
+    position: relative;
+    z-index: 2;
+}
+
+/* The offer covers the features too, so it needs its own ground */
+.discount-area { background-color: #fff; }
+html.dark-mode .discount-area { background-color: #0f172a; }
+
+/* Once it's fully covered it's hidden, so it can't show at the edges
+   while the sheet scrolls on over it */
+.stack__panel.is-buried { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+    /* Still stacks and darkens; no shrinking */
+    .stack__panel { transform: none; }
+}

@@ -17,6 +17,9 @@
     <link rel="stylesheet" href="Css_Folder/cart.css">
     <link rel="stylesheet" href="Css_Folder/skeleton.css">
     <link rel="stylesheet" href="Css_Folder/interactions.css">
+    <link rel="stylesheet" href="Css_Folder/bracelets.css">
+    <link rel="stylesheet" href="Css_Folder/reviews.css">
+    <link rel="stylesheet" href="Css_Folder/stack.css">
 </head>
 
 <body>
@@ -219,7 +222,8 @@
         </div>
 
     </section>
-    <section class="info" aria-label="Bracelet features">
+    <div class="stack">
+    <section class="info stack__panel" aria-label="Bracelet features">
 
         <img src="https://ik.imagekit.io/jdwr5wztm/CircleYellow.png?tr=w-800,q-70" class="glow glow--yellow" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <img src="https://ik.imagekit.io/jdwr5wztm/CirclePink.png?tr=w-800,q-70"   class="glow glow--pink"   alt="" aria-hidden="true" loading="lazy" decoding="async">
@@ -262,7 +266,15 @@
             </div>
         </div>
     </section>
-    <section class="discount-area" aria-label="First order discount offer">
+    <section class="reviews stack__over" id="reviews" aria-labelledby="reviewsTitle" hidden>
+        <div class="reviews__head">
+            <h2 class="reviews__title" id="reviewsTitle">Worn by you</h2>
+        </div>
+        <div class="reviews__rail" id="reviewsRail" role="region" aria-roledescription="carousel" aria-label="Customer reviews">
+            <div class="reviews__track" id="reviewsTrack"></div>
+        </div>
+    </section>
+    <section class="discount-area stack__over" aria-label="First order discount offer">
         <img class="left-image sk" width="900" height="797" src="https://ik.imagekit.io/jdwr5wztm/image1.png?tr=w-900,q-75" alt="Navillera charm bracelet" loading="lazy" decoding="async">
 
         <div class="discount-container">
@@ -286,6 +298,7 @@
             </div>
         </div>
     </section>
+    </div>
     <footer class="main-footer" role="contentinfo">
         <div class="footer-container">
 
@@ -357,5 +370,9 @@
     <script src="Js_Folder/human-check.js" defer></script>
     <script src="Js_Folder/cart.js" defer></script>
     <script src="Js_Folder/script.js" defer></script>
+    <script src="Js_Folder/bracelets.js" defer></script>
+    <script src="Js_Folder/reviews.js" defer></script>
+    <script src="Js_Folder/stack.js" defer></script>
+    <script src="Js_Folder/smooth-scroll.js" defer></script>
 </body>
 </html>

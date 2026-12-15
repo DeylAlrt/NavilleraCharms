@@ -1,7 +1,7 @@
 /* ==============================================================
    PHOTO CHARMS: the customer's photo inside the link
    --------------------------------------------------------------
-   Tapping a product in "Photo Charms" or "Locket Links" opens this
+   Tapping a product in "Custom Charms" (or its "Locket Charm" switch) opens this
    sheet: pick a photo, drag / pinch / scroll / slide to fit it, and
    "Add to cart". The original photo is uploaded (the builder's
    /api/photo-upload, kept private for printing) and the cart line
@@ -14,7 +14,8 @@ window.NavilleraPhotoCharm = (function () {
     const API = 'https://navillera.vercel.app/api';
     const ASSETS = 'https://bdmblwuvbcfosadnmskv.supabase.co/storage/v1/object/public/charms/photo-charm/v2';
 
-    const GROUPS = { 'Photo Charms': 'frame', 'Locket Links': 'locket' };
+    // Today's names, and the old ones (carts from before the rename: products.js)
+    const GROUPS = { 'Custom Charms': 'frame', 'Locket Charms': 'locket', 'Photo Charms': 'frame', 'Locket Links': 'locket' };
     const FRAMES = {
         silver: { src: `${ASSETS}/frame-silver.webp`, size: [800, 800], window: [88.4, 227.6, 676, 574] },
         gold: { src: `${ASSETS}/frame-gold.webp`, size: [800, 800], window: [82.4, 229.6, 680.4, 578.4] },
@@ -246,7 +247,7 @@ window.NavilleraPhotoCharm = (function () {
         const setHint = () => {
             hint.innerHTML = s.image
                 ? '<strong>Move and zoom your photo</strong><span>Drag it, pinch, or use the slider.</span>'
-                : `<button type="button" class="pc-sheet__pick"><strong>Tap to add photo</strong><span>Your picture goes inside the ${kind === 'locket' ? 'heart' : 'link'}.</span></button>`;
+                : `<button type="button" class="pc-sheet__pick"><strong>Tap to add photo</strong><span>Your picture goes inside the ${kind === 'locket' ? 'heart' : 'charm'}.</span></button>`;
             const pickBtn = hint.querySelector('.pc-sheet__pick');
             if (pickBtn) pickBtn.addEventListener('click', () => input.click());
         };

@@ -15,13 +15,13 @@
    • skip      Picture numbers that don't exist, e.g. skip: [12]
    • oddPictures   Pictures that don't follow the pattern
    • sortAZ    true = shown A–Z on the website
-   • unit      Text after the price (default: 'each link')
+   • unit      Text after the price (default: 'each charm')
    • gold      Adds the Silver/Gold button. The gold price is the
                same as silver unless it has its own price.
    ============================================================== */
 
 const SHOP = {
-    /* ======================= CHARM LINKS ======================= */
+    /* ========================== CHARMS ========================== */
     links: [
         {
             name: 'Plain Charms — Silver', price: 1.50,
@@ -37,7 +37,7 @@ const SHOP = {
             soldOut: [],
         },
         {
-            name: 'Concave Links', price: 3.00, sortAZ: true,
+            name: 'Concave Charms', price: 3.00, sortAZ: true,
             picture: 'Concave Links/Concave_Silver_Links ({n}).png',
             items: ['Star', 'Butterfly', 'Sparkle', 'Flower', 'Heart', 'Heart Outline', 'Paw', 'Double Heart'],
             soldOut: [],
@@ -49,7 +49,7 @@ const SHOP = {
             },
         },
         {
-            name: 'Letter Links', price: 4.50,
+            name: 'Letter Charms', price: 4.50,
             picture: 'Letter Links/Letters Silver ({n}).png',
             oddPictures: { 'A': 'Letter Links/letter_Letters Silver (1).png' },
             items: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
@@ -65,7 +65,7 @@ const SHOP = {
             },
         },
         {
-            name: 'Number Links', price: 4.50,
+            name: 'Number Charms', price: 4.50,
             picture: 'Number Links/Number ({n}).png',
             oddPictures: { '9': 'Number Links/number_number_Number.png' },
             items: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
@@ -78,13 +78,13 @@ const SHOP = {
             },
         },
         {
-            name: 'Gold Outline Links', price: 4.00, sortAZ: true,
+            name: 'Gold Outline Charms', price: 4.00, sortAZ: true,
             picture: 'Golden Outline Links/Gold_Outline_Links ({n}).png',
             items: ['Heart', 'Double Heart', 'Star', 'Flower', 'Paw', 'Butterfly', 'Heart Outline', 'Sun', 'Cupid', 'Hello-Kitty'],
             soldOut: [],
         },
         {
-            name: 'Colored Links', price: 4.50, sortAZ: true,
+            name: 'Colored Charms', price: 4.50, sortAZ: true,
             picture: 'Colored Links/Colored_Silver_Links ({n}).png',
             items: ['Red Heart', 'Pink Heart', 'Black Heart', 'Purple Heart', 'Double Pink Heart', 'Double Black Heart', 'Red Star',
                     'Red Butterfly', 'Pink Butterfly', 'Strawberry', 'Yin-Yang', 'Double Grey Heart', 'Black Star', 'Cherry'],
@@ -174,7 +174,7 @@ const SHOP = {
             },
         },
         {
-            name: 'Dangling Links', price: 16.99, sortAZ: true,
+            name: 'Dangling Charms', price: 16.99, sortAZ: true,
             picture: 'Dangling Links/Dangling_Silver_Links ({n}).png',
             skip: [12],   // picture 12 (Crystal Bow Drop) moved to gold as Dangling_Gold_Links (30)
             items: ['Sparkle Chain', 'Angel Wings Purple Drop', 'Pink Star Coral', 'Pearl Bow Chain', 'Moon Pearl', 'Crystal Bow Pearls',
@@ -198,7 +198,7 @@ const SHOP = {
             },
         },
         {
-            name: 'Twin Chain Links', price: 20.00, unit: 'each',
+            name: 'Twin Chain Charms', price: 20.00, unit: 'each',
             picture: 'Chain Links/Chain_Silver_Links ({n}).png',
             items: ['Planet & Star', 'Bow & Key', 'Star & Moon', 'Bow & Butterfly', 'Planet & Mermaid Tail', 'Pink Paw & Star'],
             soldOut: [],
@@ -236,9 +236,9 @@ const SHOP = {
     /* ======================== KEYCHAINS ======================== */
     keychain: [
         {
-            name: 'Keychain Links', price: 10.00, unit: 'each',
-            oddPictures: { 'Gold Keychain Link': 'Keychains/Gold Keychain.png', 'Silver Keychain Link': 'Keychains/Silver Keychain.png' },
-            items: ['Gold Keychain Link', 'Silver Keychain Link'],
+            name: 'Keychain Charms', price: 10.00, unit: 'each',
+            oddPictures: { 'Gold Keychain Charm': 'Keychains/Gold Keychain.png', 'Silver Keychain Charm': 'Keychains/Silver Keychain.png' },
+            items: ['Gold Keychain Charm', 'Silver Keychain Charm'],
             soldOut: [],
         },
     ],
@@ -249,8 +249,8 @@ const SHOP = {
 
 const CATEGORY_META = {
     links: {
-        title: 'Charm Links',
-        blurb: 'Mix, match, and build your own Italian charm bracelet, one link at a time.'
+        title: 'Charms',
+        blurb: 'Mix, match, and build your own Italian charm bracelet, one charm at a time.'
     },
     bracelets: {
         title: 'Bracelets',
@@ -262,7 +262,7 @@ const CATEGORY_META = {
     },
     keychain: {
         title: 'Keychains',
-        blurb: 'Charm-ready keychain links.'
+        blurb: 'Charm-ready keychain charms.'
     }
 };
 
@@ -293,7 +293,7 @@ const CATALOGUE = Object.fromEntries(Object.entries(SHOP).map(([category, sectio
     sections.map(s => ({
         name: s.name,
         price: s.price,
-        unit: s.unit || 'each link',
+        unit: s.unit || 'each charm',
         sortItems: !!s.sortAZ,
         items: buildItems(s, s.name),
         gold: s.gold && {

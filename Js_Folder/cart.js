@@ -26,8 +26,8 @@
         premiumNeeded: 10,
         freeClassic: 8,
         // Builder categories in Supabase ("Gold Premium Charms" is in "Premium Charms")
-        premium: ['Premium Charms', 'Animals', 'Cars', 'Characters', 'Flags', 'Sports', 'Dangling Links'],
-        classic: ['Plain Charms', 'Colored Links', 'Concave Links', 'Gold Outline Links'],
+        premium: ['Premium Charms', 'Animals', 'Cars', 'Characters', 'Flags', 'Sports', 'Dangling Charms'],
+        classic: ['Plain Charms', 'Colored Charms', 'Concave Charms', 'Gold Outline Charms'],
     };
 
     /** An item's builder category (from Supabase), or else its section without "Gold " in front. */
@@ -73,10 +73,10 @@
         const { premiumNeeded, freeClassic } = LINK_BUNDLE;
         if (!b.unlocked) {
             if (b.premiumCount === 0) return null;
-            return `${b.premiumCount}/${premiumNeeded} Premium links. Add ${b.premiumToGo} more Premium or Dangling link${b.premiumToGo === 1 ? '' : 's'} to get ${freeClassic} Classic links free.`;
+            return `${b.premiumCount}/${premiumNeeded} Premium charms. Add ${b.premiumToGo} more Premium or Dangling charm${b.premiumToGo === 1 ? '' : 's'} to get ${freeClassic} Classic charms free.`;
         }
-        if (b.freeLeft > 0) return `You can now pick ${freeClassic} free Classic links (Plain, Colored, Concave or Outline links). ${b.freeLeft} of ${freeClassic} left.`;
-        return `All ${freeClassic} free Classic links picked. You save ${b.saving.toFixed(2)} AED.`;
+        if (b.freeLeft > 0) return `You can now pick ${freeClassic} free Classic charms (Plain, Colored, Concave or Outline charms). ${b.freeLeft} of ${freeClassic} left.`;
+        return `All ${freeClassic} free Classic charms picked. You save ${b.saving.toFixed(2)} AED.`;
     }
 
     /** Same as the builder's src/lib/promoRules.ts: delivery never counts towards a minimum spend. */
@@ -94,8 +94,16 @@
             // Pictures are always made fresh from the product's photo name, so carts
             // saved before the pictures moved to Supabase Storage still show them
             const pictureUrl = window.NavilleraProducts && window.NavilleraProducts.pictureUrl;
-            // (a photo charm keeps its own picture: the charm with the customer's photo in it)
-            return pictureUrl ? parsed.map(item => (item && item.file && !item.photo ? { ...item, img: pictureUrl(item.file) } : item)) : parsed;
+            // Sections renamed since the cart was filled ("Concave Links" → "Concave Charms": products.js)
+            const rename = (window.NavilleraProducts && window.NavilleraProducts.currentSection) || (name => name);
+            return parsed.map(item => {
+                if (!item || typeof item !== 'object') return item;
+                const next = { ...item, subcollection: rename(item.subcollection), group: rename(item.group) };
+                if (typeof next.label === 'string') next.label = next.label.replace(/Keychain Link$/, 'Keychain Charm');
+                // (a photo charm keeps its own picture: the charm with the customer's photo in it)
+                if (pictureUrl && next.file && !next.photo) next.img = pictureUrl(next.file);
+                return next;
+            });
         } catch {
             return [];
         }
@@ -346,7 +354,7 @@
                 <p class="cart-promo__msg" id="cartPromoMsg" role="status" aria-live="polite"></p>
 
                 <div class="cart-drawer__row cart-drawer__row--discount" id="cartBundleRow" hidden>
-                    <span id="cartBundleLabel">Free Classic links</span><span id="cartBundleValue">-0.00 AED</span>
+                    <span id="cartBundleLabel">Free Classic charms</span><span id="cartBundleValue">-0.00 AED</span>
                 </div>
                 <div class="cart-drawer__row cart-drawer__row--discount" id="cartDiscountRow" hidden>
                     <span>Discount</span><span id="cartDiscountValue">-0.00 AED</span>
@@ -411,7 +419,7 @@
                 <div class="cart-form__totals">
                     <h3 class="cart-form__totals-heading">Price Details</h3>
                     <div class="cart-drawer__row"><span>Charms</span><span id="cartFormSubtotal">0.00 AED</span></div>
-                    <div class="cart-drawer__row cart-drawer__row--discount" id="cartFormBundleRow" hidden><span id="cartFormBundleLabel">Free Classic links</span><span id="cartFormBundleValue">-0.00 AED</span></div>
+                    <div class="cart-drawer__row cart-drawer__row--discount" id="cartFormBundleRow" hidden><span id="cartFormBundleLabel">Free Classic charms</span><span id="cartFormBundleValue">-0.00 AED</span></div>
                     <div class="cart-drawer__row cart-drawer__row--discount" id="cartFormDiscountRow" hidden><span>Discount</span><span id="cartFormDiscountValue">-0.00 AED</span></div>
                     <div class="cart-drawer__row"><span>Delivery</span><span id="cartDeliveryFeeValue">Not chosen</span></div>
                     <div class="cart-drawer__row cart-drawer__row--total"><span>Total to pay</span><span id="cartTotalValue">0.00 AED</span></div>
@@ -586,7 +594,7 @@
     function showBundleRow(row, bundle) {
         if (!row) return;
         row.hidden = bundle.saving <= 0;
-        row.firstElementChild.textContent = `Free Classic links (${bundle.freeUsed})`;
+        row.firstElementChild.textContent = `Free Classic charms (${bundle.freeUsed})`;
         row.lastElementChild.textContent = `-${bundle.saving.toFixed(2)} AED`;
     }
 
@@ -713,7 +721,7 @@
                 <span class="cart-bundle-pop__icon" aria-hidden="true">${iconSvg('sparkles')}</span>
                 <div>
                     <p class="cart-bundle-pop__title">Bundle unlocked!</p>
-                    <p class="cart-bundle-pop__text">You can now pick ${LINK_BUNDLE.freeClassic} free Classic links! Any Plain, Colored, Concave or Outline links you add (up to ${LINK_BUNDLE.freeClassic}) are on us.</p>
+                    <p class="cart-bundle-pop__text">You can now pick ${LINK_BUNDLE.freeClassic} free Classic charms! Any Plain, Colored, Concave or Outline charms you add (up to ${LINK_BUNDLE.freeClassic}) are on us.</p>
                 </div>
             </div>
             <button type="button" class="cart-btn cart-btn--primary cart-bundle-pop__btn">Got it</button>

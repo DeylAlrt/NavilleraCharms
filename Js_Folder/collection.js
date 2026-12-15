@@ -172,6 +172,8 @@
 
         // Subcollections with a `gold` variant get a Silver/Gold toggle
         const goldSub = sub.gold ? { ...sub, ...sub.gold } : null;
+        // Custom Charms: the photo charms, or the locket with its "Locket Charm" switch
+        const altSub = sub.variant ? { ...sub, ...sub.variant } : null;
 
         // --- Section wrapper ---
         const section = document.createElement('section');
@@ -185,6 +187,7 @@
             <div class="subcollection__title">
                 <h2>${sub.name}</h2>
                 ${goldSub ? '<button type="button" class="gold-toggle-btn">Gold</button>' : ''}
+                ${altSub ? `<button type="button" class="variant-toggle-btn" aria-pressed="false">${sub.variant.label}</button>` : ''}
             </div>
             <span class="subcollection__price"></span>
         `;
@@ -232,6 +235,17 @@
                 const isGold = btn.classList.toggle('is-gold');
                 btn.textContent = isGold ? 'Silver' : 'Gold';
                 renderItems(isGold ? goldSub : sub);
+            });
+        }
+
+        // --- Swap between the photo charms and the locket ---
+        if (altSub) {
+            const btn = header.querySelector('.variant-toggle-btn');
+            btn.addEventListener('click', () => {
+                const on = btn.classList.toggle('is-on');
+                btn.setAttribute('aria-pressed', String(on));
+                btn.textContent = on ? sub.variant.backLabel : sub.variant.label;
+                renderItems(on ? altSub : sub);
             });
         }
 

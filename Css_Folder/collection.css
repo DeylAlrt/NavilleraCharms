@@ -318,6 +318,30 @@ body {
     border-color: #a7c7e7;
 }
 
+/* Custom Charms: the switch between the photo charms and the locket */
+.variant-toggle-btn {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #1C2B4B;
+    background: #eaeff5;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    min-height: 32px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.variant-toggle-btn:hover { background: #dde5ef; }
+.variant-toggle-btn:active { transform: scale(0.97); }
+.variant-toggle-btn:focus-visible { outline: 2px solid #2d79ba; outline-offset: 2px; }
+/* Showing the locket: filled, and the button goes back to the photo charms */
+.variant-toggle-btn.is-on { background: #1C2B4B; color: #ffffff; }
+.variant-toggle-btn.is-on:hover { background: #2a3d63; }
+@media (prefers-reduced-motion: reduce) {
+    .variant-toggle-btn:active { transform: none; }
+}
+
 .subcollection__price {
     background: #FCF5BE;
     color: #6b5b1e;
@@ -558,6 +582,20 @@ html.dark-mode .gold-toggle-btn {
 
 html.dark-mode .gold-toggle-btn:focus-visible {
     border-color: #a7c7e7;
+}
+
+html.dark-mode .variant-toggle-btn {
+    color: #e5e7eb;
+    background: #24324f;
+}
+
+html.dark-mode .variant-toggle-btn:hover {
+    background: #2e3e60;
+}
+
+html.dark-mode .variant-toggle-btn.is-on {
+    color: #16233d;
+    background: #e5e7eb;
 }
 
 html.dark-mode .charm-label {

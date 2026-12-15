@@ -24,7 +24,7 @@ window.NavilleraBracelets = (function () {
     ];
 
     // Shown when a bracelet has no description of its own (admin panel → Description)
-    const DEFAULT_TEXT = 'A ready-to-wear Italian charm bracelet, put together by us and made in your size. You can add or swap links any time.';
+    const DEFAULT_TEXT = 'A ready-to-wear Italian charm bracelet, put together by us and made in your size. You can add or swap charms any time.';
     const SIZE_GUIDE_URL = 'size-guide.html';
 
     const formatPrice = price => `${Number(price).toFixed(2)} AED`;

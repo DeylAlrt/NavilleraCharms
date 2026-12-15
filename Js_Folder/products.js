@@ -9,7 +9,40 @@
 // catalogue-data.js, so the collection page draws them the same way.
 // NavilleraProducts.pictureUrl(file) → a product's small picture (collection tiles, cart).
 // NavilleraProducts.photoUrl(file) → its big photo (the bracelet cards).
+// NavilleraProducts.currentSection(name) → today's name for a renamed section.
 window.NavilleraProducts = (function () {
+    /**
+     * Sections that changed name (December 2026: "Links" became "Charms", and
+     * the photo charms became Custom Charms with the locket as its "Locket
+     * Charm" switch). The builder keeps the same list (Charms/src/lib/productNames.ts).
+     * Rows get today's names as they load, so the page is right before and
+     * after the database is renamed, and carts from before still work (cart.js).
+     */
+    const RENAMED = {
+        'Photo Charms': 'Custom Charms',
+        'Locket Links': 'Locket Charms',
+        'Concave Links': 'Concave Charms',
+        'Gold Concave Links': 'Gold Concave Charms',
+        'Letter Links': 'Letter Charms',
+        'Gold Letter Links': 'Gold Letter Charms',
+        'Number Links': 'Number Charms',
+        'Gold Number Links': 'Gold Number Charms',
+        'Colored Links': 'Colored Charms',
+        'Gold Colored Links': 'Gold Colored Charms',
+        'Gold Outline Links': 'Gold Outline Charms',
+        'Dangling Links': 'Dangling Charms',
+        'Gold Dangling Links': 'Gold Dangling Charms',
+        'Twin Chain Links': 'Twin Chain Charms',
+        'Keychain Links': 'Keychain Charms',
+    };
+    const currentSection = name => (name && RENAMED[name]) || name;
+    const withCurrentNames = rows => rows.map(r => ({
+        ...r,
+        name: String(r.name || '').replace(/Keychain Link$/, 'Keychain Charm'),
+        section: currentSection(r.section),
+        builder_category: currentSection(r.builder_category),
+    }));
+
     // Public on purpose: this key can only read products that aren't hidden.
     const SUPABASE_URL = 'https://bdmblwuvbcfosadnmskv.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_pJ9zqlsj92-PfgkMmntg3w_6Zz3h588';
@@ -49,7 +82,7 @@ window.NavilleraProducts = (function () {
     function load() {
         if (loading) return loading;
         const cached = readCache();
-        if (cached) return (loading = Promise.resolve(cached));
+        if (cached) return (loading = Promise.resolve(withCurrentNames(cached)));
 
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = controller ? setTimeout(() => controller.abort(), TIMEOUT_MS) : null;
@@ -67,7 +100,7 @@ window.NavilleraProducts = (function () {
             .then(rows => {
                 if (!Array.isArray(rows) || rows.length === 0) throw new Error('No products came back');
                 try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), rows })); } catch {}
-                return rows;
+                return withCurrentNames(rows);
             })
             .catch(err => {
                 console.warn('Could not load products from Supabase. Using catalogue-data.js:', err);
@@ -88,9 +121,8 @@ window.NavilleraProducts = (function () {
     function toCatalogue(rows) {
         const shop = (typeof SHOP !== 'undefined') ? SHOP : {};
         const settings = {};      // section name → { unit, sortAZ, order }
-        // The photo charms come first on Charm Links
-        settings['Locket Links'] = { order: -2 };
-        settings['Photo Charms'] = { order: -1 };
+        // The photo charms come first on Charms (the locket is their switch, below)
+        settings['Custom Charms'] = { order: -1 };
         let order = 0;
         Object.values(shop).forEach(sections => sections.forEach(s => {
             settings[s.name] = { unit: s.unit, sortAZ: !!s.sortAZ, order: order++ };
@@ -107,7 +139,7 @@ window.NavilleraProducts = (function () {
 
         const catalogue = { links: [], bracelets: [], watch: [], keychain: [] };
         Object.entries(byCategory).forEach(([category, sections]) => {
-            const defaultUnit = category === 'links' ? 'each link' : 'each';
+            const defaultUnit = category === 'links' ? 'each charm' : 'each';
             const build = sec => {
                 const set = settings[sec.name] || {};
                 const sorted = [...sec.rows].sort((a, b) => a.sort_order - b.sort_order);
@@ -126,9 +158,12 @@ window.NavilleraProducts = (function () {
             const names = new Set(all.map(s => s.name));
             // "Gold X" with an "X" next to it becomes X's Gold toggle
             const golds = new Map(all.filter(s => s.name.startsWith('Gold ') && names.has(s.name.slice(5))).map(s => [s.name.slice(5), s]));
+            // The locket is Custom Charms' "Locket Charm" switch, not a section of its own
+            const locket = names.has('Custom Charms') ? all.find(s => s.name === 'Locket Charms') : null;
             catalogue[category] = all
-                .filter(s => !(s.name.startsWith('Gold ') && names.has(s.name.slice(5))))
+                .filter(s => !(s.name.startsWith('Gold ') && names.has(s.name.slice(5))) && s !== locket)
                 .map(s => (golds.has(s.name) ? { ...s, gold: golds.get(s.name) } : s))
+                .map(s => (locket && s.name === 'Custom Charms' ? { ...s, variant: { ...locket, label: 'Locket Charm', backLabel: 'Photo Charm' } } : s))
                 .sort((a, b) => a.order - b.order);
         });
         return catalogue;
@@ -141,5 +176,5 @@ window.NavilleraProducts = (function () {
         return map;
     }
 
-    return { load, toCatalogue, byCartKey, pictureUrl, photoUrl };
+    return { load, toCatalogue, byCartKey, pictureUrl, photoUrl, currentSection };
 })();

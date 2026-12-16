@@ -34,7 +34,7 @@
     overflow: hidden;
     background: var(--rv-navy);
     color: var(--rv-ink);
-    padding: clamp(96px, 11vw, 180px) 0 clamp(104px, 12vw, 190px);
+    padding: clamp(56px, 6vw, 96px) 0 clamp(64px, 7vw, 112px);
 }
 
 .reviews[hidden] { display: none; }
@@ -43,14 +43,14 @@
 
 .reviews__head {
     width: min(1320px, 100% - 2 * var(--margin));
-    margin: 0 auto clamp(40px, 4.5vw, 68px);
+    margin: 0 auto clamp(28px, 2.8vw, 44px);
 }
 
 .reviews__title {
     margin: 0;
     font-family: var(--rv-serif);
     font-weight: 500;
-    font-size: clamp(3.4rem, 8.4vw, 8.2rem);
+    font-size: clamp(2.75rem, 4.8vw, 5rem);
     line-height: 0.92;
     letter-spacing: -0.035em;
     color: var(--rv-ink);
@@ -326,9 +326,9 @@
 /* ---------- Phones: one card at a time ---------- */
 
 @media (max-width: 640px) {
-    .reviews { padding: 96px 0 104px; }
-    .reviews__head { margin-bottom: 32px; }
-    .reviews__title { font-size: clamp(3.2rem, 17vw, 4.6rem); }
+    .reviews { padding: 56px 0 64px; }
+    .reviews__head { margin-bottom: 24px; }
+    .reviews__title { font-size: clamp(2.5rem, 12vw, 3.25rem); }
 
     .rv-card__frame { aspect-ratio: 9 / 14; border-radius: 16px; }
 

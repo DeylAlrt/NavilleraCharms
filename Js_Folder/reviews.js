@@ -281,7 +281,18 @@
         const box = head.getBoundingClientRect();
         const gap = mobile ? 14 : railWidth < 1024 ? 20 : 24;
         per = mobile ? 1 : railWidth < 1024 ? 2 : 4;
-        const cardWidth = mobile ? Math.min(railWidth * 0.76, 340) : (box.width - gap * (per - 1)) / per;
+        // A gliding row runs edge to edge, so its cards share the screen's whole
+        // width: four whole, and the one gliding in or out at the edge. A row
+        // that stays still keeps to the margins.
+        const span = count > per ? railWidth : box.width;
+        const byWidth = mobile ? Math.min(railWidth * 0.76, 340) : (span - gap * (per - 1)) / per;
+        // Short screens: narrower cards, so the heading and a whole card fit on the
+        // screen below the navbar: on a phone the card and its words, on a computer its picture and name
+        const navbar = document.querySelector('.navbar');
+        const headSpace = head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom);
+        const room = window.innerHeight - (navbar ? navbar.offsetHeight : 0) - headSpace - (mobile ? 216 : 84);
+        const byHeight = room / (mobile ? 14 / 9 : 13.5 / 9);
+        const cardWidth = Math.max(Math.min(byWidth, byHeight), mobile ? 200 : 210);
         section.style.setProperty('--card-w', `${cardWidth}px`);
         section.style.setProperty('--gap', `${gap}px`);
         step = cardWidth + gap;

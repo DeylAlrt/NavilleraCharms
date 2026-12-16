@@ -337,3 +337,37 @@ faqButtons.forEach(button => {
         window.addEventListener('load', () => setTimeout(() => glideTo(target), 200));
     }
 })();
+
+// Computers: the navbar slides up out of the way while scrolling down the
+// page, and slides back as soon as the visitor scrolls up (Css_Folder/navbar.css).
+// It stays put near the top of the page and when something in it has
+// keyboard focus. Phones (the menu-button navbar): it's always there.
+(function () {
+    const navbar = document.querySelector('.navbar');
+    if (!navbar) return;
+    const root = document.documentElement;
+    const phone = window.matchMedia('(max-width: 768px)');
+    const TOP = 120;   // always shown this close to the top
+    const NUDGE = 8;   // ignore tiny wobbles of the scroll
+    let lastY = window.scrollY;
+    let queued = false;
+
+    function update() {
+        queued = false;
+        const y = window.scrollY;
+        if (phone.matches || y < TOP || navbar.contains(document.activeElement)) {
+            root.classList.remove('nav-hidden');
+            lastY = y;
+            return;
+        }
+        if (Math.abs(y - lastY) < NUDGE) return;
+        root.classList.toggle('nav-hidden', y > lastY);
+        lastY = y;
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!queued) { queued = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    navbar.addEventListener('focusin', () => root.classList.remove('nav-hidden'));
+    phone.addEventListener('change', update);
+})();

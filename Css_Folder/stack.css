@@ -10,7 +10,7 @@
 
 .stack__panel {
     position: sticky;
-    top: var(--stick, 0px);     /* set by the script: below the navbar, or higher for a tall one */
+    top: var(--stick, 0px);     /* set by the script: the top of the screen (below the navbar on phones), or higher for a tall one */
     z-index: 1;
     transform-origin: 50% 0;
     transform: scale(calc(1 - var(--cover, 0) * 0.06));

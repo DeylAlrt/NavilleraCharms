@@ -1,8 +1,9 @@
 // Stacking sections on the homepage (Css_Folder/stack.css).
 //
-// The .stack__panel sticks once it's been seen in full: just below the
-// navbar, or, if it's taller than the screen, when its bottom reaches the
-// bottom of the screen. The sections after it (.stack__over) are one sheet
+// The .stack__panel sticks once it's been seen in full: at the top of the
+// screen on computers (their navbar slides away while scrolling down), just
+// below the navbar on phones (theirs stays), or, if it's taller than the
+// screen, when its bottom reaches the bottom of the screen. The sections after it (.stack__over) are one sheet
 // that slides up over it; as the sheet comes up, the panel gets --cover from
 // 0 to 1 (it shrinks and darkens). After that the sheet just scrolls on.
 (function () {
@@ -11,12 +12,13 @@
         .filter(s => s.panel);
     if (!stacks.length) return;
     const navbar = document.querySelector('.navbar');
+    const phone = window.matchMedia('(max-width: 768px)');
 
     // The first section of the sheet that's showing (the reviews stay hidden until they've loaded)
     const sheetTop = s => [...s.el.querySelectorAll(':scope > .stack__over')].find(el => !el.hidden);
 
     function measure() {
-        const navBottom = navbar ? Math.max(0, navbar.getBoundingClientRect().bottom) : 0;
+        const navBottom = phone.matches && navbar ? navbar.offsetHeight : 0;
         stacks.forEach(s => {
             const top = Math.min(navBottom, window.innerHeight - s.panel.offsetHeight);
             s.panel.style.setProperty('--stick', `${Math.round(top)}px`);

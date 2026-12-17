@@ -1,6 +1,6 @@
 /* ==============================================================
    PRE-MADE BRACELETS (Js_Folder/bracelets.js)
-   Product cards on the Bracelets page (2 × 2 on phones), and their popup.
+   Product cards on the Bracelets and Necklaces pages (2 × 2 on phones), and their popup.
    ============================================================== */
 
 .bracelet-grid,
@@ -255,6 +255,8 @@ html.bp-open { overflow: hidden; }
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* Scrolling to a choice keeps it clear of the button bar at the bottom */
+    scroll-padding-bottom: 100px;
     background: #ffffff;
     border-radius: 24px 24px 0 0;
     /* Phones: slides up from the bottom */
@@ -446,6 +448,120 @@ html.bp-open { overflow: hidden; }
     color: #ffffff;
 }
 
+/* A necklace's letters: A–Z in small squares, the same colours as the sizes */
+.bp-sheet__letters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.bp-letter {
+    aspect-ratio: 1 / 1;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: #f4f9ff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, scale 0.15s ease;
+}
+
+@media (hover: hover) {
+    .bp-letter:hover { background: var(--bp-select); }
+}
+.bp-letter:active { scale: 0.94; }
+.bp-letter[aria-checked="true"] { background: var(--bp-ink); color: #ffffff; }
+
+/* ---------- Necklaces: numbered choices with a line between them ---------- */
+
+.bp-sheet__choice--step .bp-sheet__size-head h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+/* The choice's number, which turns into a tick once it's picked */
+.bp-step {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    border: 2px solid #c9dcf0;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--bp-muted);
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.bp-step__n,
+.bp-step__check { grid-area: 1 / 1; transition: opacity 0.2s ease, transform 0.35s var(--bp-ease); }
+.bp-step__check { width: 14px; height: 14px; opacity: 0; transform: scale(0.4); }
+.bp-step__check svg { display: block; width: 100%; height: 100%; }
+
+.bp-sheet__choice.is-done .bp-step { background: var(--bp-ink); border-color: var(--bp-ink); color: #ffffff; }
+.bp-sheet__choice.is-done .bp-step__n { opacity: 0; transform: scale(0.4); }
+.bp-sheet__choice.is-done .bp-step__check { opacity: 1; transform: scale(1); }
+
+/* The line between two choices */
+.bp-sheet__divider {
+    height: 2px;
+    margin: 26px 0 0;
+    border-radius: 2px;
+    background: #e3edf8;
+    transform-origin: left center;
+}
+
+.bp-sheet__divider + .bp-sheet__choice .bp-sheet__size-head { margin-top: 22px; }
+
+/* What was picked, after the heading: "Choose your letter · A" */
+.bp-sheet__picked:not(:empty)::before {
+    content: '·';
+    margin: 0 0.4em;
+    color: var(--bp-muted);
+}
+
+.bp-sheet__picked { color: var(--bp-focus); display: inline-block; }
+
+/* A sold out choice: still in its place, greyed out, can't be picked */
+.bp-size__badge--out { background: #eef1f5; color: var(--bp-muted); }
+.bp-size.is-out { cursor: not-allowed; }
+.bp-size.is-out .bp-size__title { color: var(--bp-muted); }
+.bp-size.is-out .bp-size__check { border-style: dashed; }
+@media (hover: hover) {
+    .bp-size.is-out:hover { background: transparent; }
+    .bp-letter.is-out:hover { background: transparent; }
+}
+
+/* A sold out letter: faded, with a slash across its square */
+.bp-letter.is-out {
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+    color: #b3bccb;
+    cursor: not-allowed;
+    box-shadow: inset 0 0 0 1.5px #e3e8ef;
+}
+
+.bp-letter.is-out::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 130%;
+    height: 1.5px;
+    background: #d3dae4;
+    translate: -50% -50%;
+    rotate: -45deg;
+}
+
 .bp-sheet__error {
     margin: 12px 0 0;
     font-size: 0.9rem;
@@ -521,6 +637,7 @@ html.bp-open { overflow: hidden; }
     .bp-sheet__details {
         max-height: var(--side);
         overflow-y: auto;
+        scroll-padding-bottom: 100px;
         padding: 40px 40px 0 36px;
     }
 
@@ -530,8 +647,74 @@ html.bp-open { overflow: hidden; }
     .bp-sheet__buy { padding-bottom: 28px; }
 }
 
+/* ---------- Motion in the popup ----------
+   The choices rise in one after another as it opens; a picked option's tick
+   (or letter) pops; the heading's "· A" slides in; a tap on a sold out
+   choice, or "Add to cart" before choosing, gives a little shake; the
+   button glows once when everything is chosen. */
+.bp-sheet.is-open .bp-sheet__choice,
+.bp-sheet.is-open .bp-sheet__buy {
+    animation: bp-rise 0.55s var(--bp-ease) both;
+}
+/* Each choice (and line) has its own --d: one after another (bracelets.js) */
+.bp-sheet.is-open .bp-sheet__choice { animation-delay: var(--d, 0.12s); }
+.bp-sheet.is-open .bp-sheet__buy { animation-delay: 0.38s; }
+
+/* The lines draw across, left to right, as the choices rise */
+.bp-sheet.is-open .bp-sheet__divider { animation: bp-draw 0.7s var(--bp-ease) var(--d, 0.2s) both; }
+
+@keyframes bp-draw {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+.bp-size[aria-checked="true"] .bp-size__check svg { animation: bp-pop 0.4s var(--bp-ease); }
+.bp-letter[aria-checked="true"] { animation: bp-pop 0.4s var(--bp-ease); }
+.bp-sheet__picked.is-new { animation: bp-slide-in 0.4s var(--bp-ease); }
+.is-nudged { animation: bp-nudge 0.42s ease; }
+.bp-sheet__add.is-ready { animation: bp-ready 0.9s var(--bp-ease); }
+
+@keyframes bp-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes bp-pop {
+    0% { transform: scale(0.6); }
+    55% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+@keyframes bp-slide-in {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes bp-nudge {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+}
+
+@keyframes bp-ready {
+    0% { box-shadow: 0 0 0 0 rgba(167, 199, 231, 0.9); transform: scale(1); }
+    35% { transform: scale(1.025); }
+    100% { box-shadow: 0 0 0 14px rgba(167, 199, 231, 0); transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .bp-sheet__panel,
     .bp-pic img,
     .bp-pics--hover .bp-pic:nth-child(2) { transition: none !important; }
+    .bp-sheet.is-open .bp-sheet__choice,
+    .bp-sheet.is-open .bp-sheet__buy,
+    .bp-size[aria-checked="true"] .bp-size__check svg,
+    .bp-letter[aria-checked="true"],
+    .bp-sheet__picked.is-new,
+    .is-nudged,
+    .bp-sheet__add.is-ready,
+    .bp-sheet.is-open .bp-sheet__divider { animation: none; }
+    .bp-step, .bp-step__n, .bp-step__check { transition: none; }
 }

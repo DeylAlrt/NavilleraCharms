@@ -67,36 +67,33 @@
     });
 })();
 
-// Photo Charm banner: plays its motion (style.css) once it scrolls into view
+// Photo Charm and Necklace banners: each plays its motion (style.css) once it scrolls into view
 (function () {
-    const banner = document.querySelector('.photo-banner');
-    if (!banner) return;
     if (!('IntersectionObserver' in window)) return;
-    banner.classList.add('is-ready');
-    const observer = new IntersectionObserver((entries) => {
-        if (!entries.some(e => e.isIntersecting)) return;
-        observer.disconnect();
-        requestAnimationFrame(() => banner.classList.add('is-in'));
-    }, { threshold: 0.25 });
-    observer.observe(banner);
+    document.querySelectorAll('.photo-banner').forEach(banner => {
+        banner.classList.add('is-ready');
+        const observer = new IntersectionObserver((entries) => {
+            if (!entries.some(e => e.isIntersecting)) return;
+            observer.disconnect();
+            requestAnimationFrame(() => banner.classList.add('is-in'));
+        }, { threshold: 0.25 });
+        observer.observe(banner);
+    });
 })();
 
 const grid = document.querySelector('.collections__grid');
 const dots = document.querySelectorAll('.dot');
 
 if (grid) {
+    // Phones: the dot for how far along the row of collections is
     grid.addEventListener('scroll', () => {
-        const scrollLeft = grid.scrollLeft;
-        const halfWidth = grid.scrollWidth / 4;
-
-        if (scrollLeft > halfWidth) {
-            dots[0].classList.remove('active');
-            dots[1].classList.add('active');
-        } else {
-            dots[1].classList.remove('active');
-            dots[0].classList.add('active');
-        }
-    });
+        const end = grid.scrollWidth - grid.clientWidth;
+        const page = end > 0 ? Math.round((grid.scrollLeft / end) * (dots.length - 1)) : 0;
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === page);
+            dot.setAttribute('aria-selected', String(i === page));
+        });
+    }, { passive: true });
 }
 
 const hamBtn = document.getElementById('hamBtn');

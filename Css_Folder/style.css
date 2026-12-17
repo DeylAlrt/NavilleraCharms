@@ -658,6 +658,8 @@ html.dark-mode .promo-text {
 
 .photo-banner__tag-small { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; }
 .photo-banner__tag-big { font-size: 46px; font-weight: 700; letter-spacing: -0.02em; }
+.photo-banner__tag-mid { font-size: 19px; font-weight: 700; }
+.photo-banner__tag-big--tight { font-size: 38px; }
 
 .photo-banner__foot { justify-content: flex-end; }
 
@@ -765,3 +767,35 @@ html.dark-mode .promo-text {
 }
 
 html.dark-mode .photo-banner__charms { background: #3a2530; }
+
+/* ==============================================================
+   NECKLACE BANNER (home page, under Collections): the Photo Charm
+   banner flipped (navy text left, pink photos right on computers),
+   with the two necklace close-ups pinned up like photos
+   ============================================================== */
+@media (min-width: 769px) {
+    .photo-banner--flip .photo-banner__charms { order: 2; }
+}
+
+.photo-banner__charms--photos { gap: 5%; }
+
+.photo-banner__charms--photos img {
+    width: 44%;
+    margin: 0;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border: clamp(5px, 0.6vw, 9px) solid #ffffff;
+    border-radius: 18px;
+    filter: drop-shadow(0 12px 20px rgba(28, 43, 75, 0.22));
+}
+
+/* At rest the photos lean apart a little; they rise in straight and settle into it */
+.photo-banner--flip.is-ready .photo-banner__charms img { rotate: 6deg; }
+.photo-banner--flip.is-ready .photo-banner__charms img + img { rotate: -6deg; }
+.photo-banner--flip.is-in .photo-banner__charms img { rotate: -4deg; }
+.photo-banner--flip.is-in .photo-banner__charms img + img { rotate: 4deg; translate: 0 18px; }
+
+@media (hover: hover) and (pointer: fine) {
+    .photo-banner--flip.is-in .photo-banner__charms img:hover { scale: 1.04; rotate: 0deg; }
+    .photo-banner--flip.is-in .photo-banner__charms img { transition: opacity 0.7s ease, translate 0.9s cubic-bezier(0.22, 1, 0.36, 1), rotate 0.5s cubic-bezier(0.22, 1, 0.36, 1), scale 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+}

@@ -63,7 +63,7 @@
     // Items are either { label, soldOut, file } objects or strings ("Label*" = sold out)
     function parseItem(raw) {
         if (raw && typeof raw === 'object') {
-            return { label: raw.label, soldOut: !!raw.soldOut, file: raw.file || null, price: raw.price, group: raw.group || null, description: raw.description || '' };
+            return { label: raw.label, soldOut: !!raw.soldOut, file: raw.file || null, price: raw.price, group: raw.group || null, description: raw.description || '', soldOutOptions: raw.soldOutOptions || null };
         }
         const soldOut = raw.trim().endsWith('*');
         const label = soldOut ? raw.trim().slice(0, -1).trim() : raw.trim();
@@ -192,8 +192,8 @@
             <span class="subcollection__price"></span>
         `;
 
-        // --- Grid of tiles (pre-made bracelets: big product cards, Js_Folder/bracelets.js) ---
-        const bracelets = currentCategory === 'bracelets' && window.NavilleraBracelets;
+        // --- Grid of tiles (pre-made bracelets and necklaces: big product cards, Js_Folder/bracelets.js) ---
+        const bracelets = (currentCategory === 'bracelets' || currentCategory === 'necklaces') && window.NavilleraBracelets;
         const grid = document.createElement('div');
         grid.className = bracelets ? 'bracelet-grid' : 'charm-grid';
 
@@ -219,7 +219,7 @@
             if (subData.sortItems) items.sort((a, b) => a.label.localeCompare(b.label));
 
             items.forEach(item => {
-                grid.appendChild(bracelets ? bracelets.card(item, subData) : buildTile(item, matClass, subData));
+                grid.appendChild(bracelets ? bracelets.card(item, subData, currentCategory) : buildTile(item, matClass, subData));
             });
             syncCartBadges();
         };

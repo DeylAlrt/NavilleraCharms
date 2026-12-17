@@ -100,8 +100,9 @@
                 if (!item || typeof item !== 'object') return item;
                 const next = { ...item, subcollection: rename(item.subcollection), group: rename(item.group) };
                 if (typeof next.label === 'string') next.label = next.label.replace(/Keychain Link$/, 'Keychain Charm');
-                // (a photo charm keeps its own picture: the charm with the customer's photo in it)
-                if (pictureUrl && next.file && !next.photo) next.img = pictureUrl(next.file);
+                // (a photo charm keeps its own picture: the charm with the customer's photo in it,
+                // and a necklace its flower's picture, from the site's files)
+                if (pictureUrl && next.file && !next.photo && !next.necklace) next.img = pictureUrl(next.file);
                 return next;
             });
         } catch {
@@ -131,10 +132,12 @@
 
     /**
      * A cart line's key: every photo charm is its own line (its own photo), and
-     * a pre-made bracelet has a line per size (Js_Folder/bracelets.js).
+     * a pre-made bracelet has a line per size, and a necklace a line per chain,
+     * flower and letter (Js_Folder/bracelets.js).
      */
     function itemKey(item) {
         if (item.photo) return `${baseKey(item)}::${item.photo.path}`;
+        if (item.necklace) return `${baseKey(item)}::necklace:${item.necklace.chain}-${item.necklace.flower}-${item.necklace.letter}`;
         return item.size ? `${baseKey(item)}::size:${item.size}` : baseKey(item);
     }
 
@@ -154,7 +157,7 @@
             cart.push({ ...item, qty: 1 });
         }
         persist();
-        showToast(item.size ? `${item.label} (${item.sizeLabel})` : item.label);
+        showToast(item.size ? `${item.label} (${item.sizeLabel})` : item.necklace ? `${item.label} (${item.choiceText})` : item.label);
         flyToCart(fromEl, bumpCartIcon);
     }
 
@@ -555,6 +558,7 @@
                     <span class="cart-item__label">${item.label}</span>
                     <span class="cart-item__sub">${item.subcollection}</span>
                     ${item.size ? `<span class="cart-item__size">Size: <strong>${item.sizeLabel}</strong>${item.sizeDetail ? ` &middot; ${item.sizeDetail}` : ''}</span>` : ''}
+                    ${item.necklace ? `<span class="cart-item__size">${item.choiceText.replace(/ · /g, ' &middot; ')}</span>` : ''}
                     ${item.photo ? '<span class="cart-item__photo-note">With your photo</span>' : `<div class="cart-item__qty-row">
                         <span class="cart-item__qty-text">Qty:</span>
                         <button type="button" class="cart-item__qty-btn" data-action="dec">&minus;</button>
@@ -791,7 +795,7 @@
             deliveryOptionId: option.id,
             paymentMethod,
             promoCode: activePromo() ? appliedPromo.code : '',
-            items: cart.map(i => ({ subcollection: i.subcollection, file: i.file, qty: i.qty, ...(i.photo ? { photo: { path: i.photo.path, crop: i.photo.crop } } : {}), ...(i.size ? { size: i.size } : {}) })),
+            items: cart.map(i => ({ subcollection: i.subcollection, file: i.file, qty: i.qty, ...(i.photo ? { photo: { path: i.photo.path, crop: i.photo.crop } } : {}), ...(i.size ? { size: i.size } : {}), ...(i.necklace ? { necklace: i.necklace } : {}) })),
             website: data.website || '',
             turnstileToken: humanCheck ? humanCheck.getToken() : '',
         };

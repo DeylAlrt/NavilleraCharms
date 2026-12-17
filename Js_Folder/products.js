@@ -62,10 +62,11 @@ window.NavilleraProducts = (function () {
         return `${PICTURES_URL}/photos/${base}.webp`;
     }
     // builder_category: what the bundle offer goes by (cart.js → LINK_BUNDLE)
-    // description: a pre-made bracelet's text in its popup (typed in the admin panel)
+    // description: a pre-made bracelet's (or the necklace's) text in its popup (typed in the admin panel)
+    // sold_out_options: the necklace's sold out chains, flowers and letters (admin panel)
     const BASE_COLUMNS = 'name,category,section,builder_category,price_aed,image_path,image_url,sold_out,sort_order';
-    const COLUMNS = `${BASE_COLUMNS},description`;
-    const CACHE_KEY = 'navillera-products-v3';   // v3: rows have a description
+    const COLUMNS_STEPS = [`${BASE_COLUMNS},description,sold_out_options`, `${BASE_COLUMNS},description`, BASE_COLUMNS];
+    const CACHE_KEY = 'navillera-products-v4';   // v4: rows have sold_out_options
     const CACHE_MS = 60 * 1000;       // a change in Supabase shows within about a minute
     const TIMEOUT_MS = 5000;
 
@@ -90,9 +91,10 @@ window.NavilleraProducts = (function () {
             headers: { apikey: SUPABASE_KEY },
             signal: controller ? controller.signal : undefined,
         });
-        loading = get(COLUMNS)
+        loading = get(COLUMNS_STEPS[0])
             // A column Supabase doesn't have yet (400): the products without it, rather than none
-            .then(res => (res.status === 400 ? get(BASE_COLUMNS) : res))
+            .then(res => (res.status === 400 ? get(COLUMNS_STEPS[1]) : res))
+            .then(res => (res.status === 400 ? get(COLUMNS_STEPS[2]) : res))
             .then(res => {
                 if (!res.ok) throw new Error('Supabase answered ' + res.status);
                 return res.json();
@@ -137,7 +139,7 @@ window.NavilleraProducts = (function () {
             sec.rows.push(row);
         });
 
-        const catalogue = { links: [], bracelets: [], watch: [], keychain: [] };
+        const catalogue = { links: [], bracelets: [], necklaces: [], watch: [], keychain: [] };
         Object.entries(byCategory).forEach(([category, sections]) => {
             const defaultUnit = category === 'links' ? 'each charm' : 'each';
             const build = sec => {
@@ -151,7 +153,7 @@ window.NavilleraProducts = (function () {
                     unit: set.unit || defaultUnit,
                     sortItems: !!set.sortAZ,
                     order: set.order ?? Infinity,
-                    items: sorted.map(r => ({ label: r.name, file: fileOf(r), soldOut: isSoldOut(r), price: Number(r.price_aed), group: r.builder_category || null, description: r.description || '' })),
+                    items: sorted.map(r => ({ label: r.name, file: fileOf(r), soldOut: isSoldOut(r), price: Number(r.price_aed), group: r.builder_category || null, description: r.description || '', soldOutOptions: r.sold_out_options || null })),
                 };
             };
             const all = Object.values(sections).map(build);

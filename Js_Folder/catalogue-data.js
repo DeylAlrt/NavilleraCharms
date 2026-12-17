@@ -245,6 +245,10 @@ const SHOP = {
 
     /* ======================== BRACELETS ======================== */
     bracelets: [],
+
+    /* ======================== NECKLACES ======================== */
+    // From Supabase only (their pictures and choices: Js_Folder/bracelets.js)
+    necklaces: [],
 };
 
 const CATEGORY_META = {
@@ -255,6 +259,10 @@ const CATEGORY_META = {
     bracelets: {
         title: 'Bracelets',
         blurb: 'Ready-made bracelet bases to start your charm collection.'
+    },
+    necklaces: {
+        title: 'Necklaces',
+        blurb: 'A flower pendant with your initial, on the chain you love.'
     },
     watch: {
         title: 'Watch Charms',

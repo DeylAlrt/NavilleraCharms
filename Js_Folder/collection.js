@@ -284,6 +284,17 @@
             return;
         }
 
+        // The Necklaces page is the necklace itself (its pictures and choices, Js_Folder/bracelets.js),
+        // with bracelets under it in "You may also like"
+        if (category === 'necklaces' && window.NavilleraBracelets) {
+            const sub = data.find(s => s.items.length);
+            if (toolbarEl) toolbarEl.hidden = true;
+            if (!sub) { emptyEl.hidden = false; return; }
+            const B = window.NavilleraBracelets;
+            resultsEl.appendChild(B.productView(parseItem(sub.items[0]), sub, category, { level: 2, related: B.relatedFor(catalogue, null, null) }));
+            return;
+        }
+
         // Subcollection sections + matching jump-nav chips
         // Sections (and their jump-nav chips) are shown by price, lowest first;
         // sections with the same price keep their order from catalogue-data.js.

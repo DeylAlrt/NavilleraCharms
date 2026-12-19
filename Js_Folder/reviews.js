@@ -13,7 +13,7 @@
 // seconds for a photo), then the row slides right to the next. A swipe moves it,
 // a press-and-hold pauses it.
 // Tapping a card opens it large, with sound. "Wearing …" opens that bracelet's
-// size popup (Js_Folder/bracelets.js), so a review leads straight to the cart;
+// page (product.html), so a review leads straight to it;
 // "Customized Bracelet" leads to the builder.
 (function () {
     const section = document.getElementById('reviews');
@@ -108,12 +108,7 @@
         if (isCustom(name)) { window.location.href = BUILDER_URL; return; }
         const found = findBracelet(name);
         if (found && window.NavilleraBracelets) {
-            setHold('popup', true);
-            window.NavilleraBracelets.open(found.item, found.sub, from);
-            // Carry on once the popup has closed
-            const watch = setInterval(() => {
-                if (!document.querySelector('.bp-sheet')) { clearInterval(watch); setHold('popup', false); }
-            }, 400);
+            window.location.href = window.NavilleraBracelets.productUrl(found.item, found.sub, 'bracelets');
         } else {
             window.location.href = 'collection.html?category=bracelets';
         }
@@ -268,7 +263,7 @@
     let durations = [];
     let lastTime = 0;
     let lastWidth = 0;
-    const holds = new Set(); // why it's stopped: hover, focus, touch, viewer, popup, offscreen, tab
+    const holds = new Set(); // why it's stopped: hover, focus, touch, viewer, offscreen, tab
 
     function setHold(why, on) {
         if (on) holds.add(why); else holds.delete(why);

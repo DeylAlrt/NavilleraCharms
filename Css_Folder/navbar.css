@@ -138,11 +138,28 @@
     box-shadow: 0 6px 16px rgba(167, 199, 231, 0.45);
 }
 
-/* Small laptops / tablets: tighter links so they don't run into Build Now */
-@media (min-width: 769px) and (max-width: 1023px) {
-    .nav-menu { gap: 20px; }
-    .nav-menu li a { font-size: 0.95rem; }
+/* Small laptops: tighter links so they don't run into Build Now */
+/* Links never break onto two lines */
+.nav-menu li a, .nav-shop__btn { white-space: nowrap; }
+
+@media (min-width: 769px) and (max-width: 1279px) {
+    .nav-menu { gap: 22px; }
+    .nav-menu li a, .nav-menu .nav-shop__btn { font-size: 0.95rem; }
     .nav-build { padding: 7px 14px; font-size: 0.82rem; }
+}
+
+/* Tablets: the links sit between the logo and Build Now instead of in the
+   middle of the whole bar, where five of them no longer fit */
+@media (min-width: 769px) and (max-width: 1023px) {
+    .nav-container { padding: 0 24px; gap: 16px; }
+    .logo-container { flex: 0 0 92px; }
+    .logo { width: 100%; }
+    .nav-menu { position: static; transform: none; margin: 0 auto; gap: 11px; }
+    .nav-menu li a, .nav-menu .nav-shop__btn { font-size: 0.82rem; }
+    .nav-right { gap: 12px; }
+    .nav-icons { gap: 2px; }
+    .icon-btn img { width: 28px; height: 28px; }
+    .icon-btn.icon-btn--account img { width: 25px; height: 25px; }
 }
 
 /* Highlighted first item in the mobile menu */
@@ -516,4 +533,331 @@ html.nav-hidden .navbar {
     transform: translateY(calc(-100% - 40px));
     box-shadow: 0 10px 30px rgba(15, 42, 79, 0);
     transition: transform 0.45s cubic-bezier(0.55, 0, 0.45, 1), box-shadow 0.45s ease;
+}
+
+/* ------------------------------------------------------------------
+   Shop menu (Js_Folder/script.js)
+   Computers: "Shop" opens a panel of the five shop pages, each with its
+   photo. It opens on hover (with a short grace period so the pointer can
+   travel down to it) or on click / Enter, and closes on Escape or a
+   click elsewhere. Phones: "Shop" in the side menu folds open the same
+   five links.
+   ------------------------------------------------------------------ */
+.nav-shop {
+    position: relative;
+}
+
+.nav-shop__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 0 4px;
+    border: 0;
+    background: none;
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.nav-shop__btn:hover,
+.nav-shop__btn:focus-visible,
+.nav-shop.is-open .nav-shop__btn {
+    color: #ffc6de;
+}
+
+.nav-shop__btn:focus-visible {
+    outline: 2px solid #ffc6de;
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+.nav-shop__chev {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-shop.is-open .nav-shop__chev {
+    transform: rotate(180deg);
+}
+
+/* The panel hangs below the bar; its top padding is an invisible bridge so
+   moving the pointer down to it doesn't close it */
+.shop-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    padding-top: 26px;
+    transform: translateX(-50%);
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1001;
+}
+
+.nav-shop.is-open .shop-menu {
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.shop-menu__panel {
+    display: grid;
+    grid-template-columns: repeat(5, 118px);
+    gap: 10px;
+    padding: 14px;
+    border-radius: 26px;
+    background: #ffffff;
+    box-shadow: 0 22px 48px -12px rgba(15, 42, 79, 0.38);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    transform-origin: top center;
+    transition: opacity 0.22s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-shop.is-open .shop-menu__panel {
+    opacity: 1;
+    transform: none;
+}
+
+.nav-menu .shop-menu a.shop-menu__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 8px 12px;
+    border-radius: 18px;
+    color: #1c2b4b;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-menu .shop-menu a.shop-menu__item::after {
+    display: none;
+}
+
+.nav-shop.is-open .shop-menu a.shop-menu__item {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i, 0) * 35ms + 40ms), calc(var(--i, 0) * 35ms + 40ms), 0s, 0s;
+}
+
+.shop-menu__pic {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    background: #eaf4ff;
+    overflow: hidden;
+}
+
+/* Placed inside the square, so tall photos (the watch) shrink to fit instead of being cut off */
+.shop-menu__pic img {
+    position: absolute;
+    inset: 11%;
+    width: 78%;
+    height: 78%;
+    object-fit: contain;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The necklace photo is a full picture, not a cut-out: it fills its square */
+.shop-menu__item[data-shop="necklaces"] .shop-menu__pic img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nav-menu .shop-menu a.shop-menu__item:hover,
+.nav-menu .shop-menu a.shop-menu__item:focus-visible {
+    background: #f3f8fe;
+    color: #2d79ba;
+    outline: none;
+}
+
+.nav-menu .shop-menu a.shop-menu__item:focus-visible {
+    box-shadow: 0 0 0 2px #2d79ba;
+}
+
+.shop-menu__item:hover .shop-menu__pic img,
+.shop-menu__item:focus-visible .shop-menu__pic img {
+    transform: scale(1.08);
+}
+
+/* The page you're on */
+.nav-menu .shop-menu a.shop-menu__item[aria-current="page"] {
+    color: #2d79ba;
+}
+
+.shop-menu__item[aria-current="page"] .shop-menu__pic {
+    box-shadow: inset 0 0 0 2px #a7c7e7;
+}
+
+html.dark-mode .shop-menu__panel {
+    background: #13294a;
+    box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.6);
+}
+
+html.dark-mode .nav-menu .shop-menu a.shop-menu__item {
+    color: #e8f1fb;
+}
+
+html.dark-mode .shop-menu__pic {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+html.dark-mode .nav-menu .shop-menu a.shop-menu__item:hover,
+html.dark-mode .nav-menu .shop-menu a.shop-menu__item:focus-visible {
+    background: rgba(255, 255, 255, 0.07);
+    color: #a7c7e7;
+}
+
+@media (min-width: 769px) and (max-width: 1199px) {
+    .shop-menu__panel { grid-template-columns: repeat(5, 104px); }
+}
+
+/* Tablets: the panel centres on the whole bar, so it stays on screen */
+@media (min-width: 769px) and (max-width: 1023px) {
+    .nav-shop { position: static; }
+    .shop-menu { padding-top: 0; }
+    .shop-menu__panel { grid-template-columns: repeat(5, 100px); }
+}
+
+/* Phones: Shop in the side menu */
+.nav-shop-m__btn {
+    width: 100%;
+    border: 0;
+    border-bottom: 1.5px solid rgba(0, 0, 0, 0.08);
+    background: none;
+    font: inherit;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nav-icon--svg {
+    width: 24px;
+    height: 24px;
+    filter: none;
+    color: #838383;
+}
+
+.nav-shop-m__btn:hover .nav-icon--svg,
+.nav-shop-m__btn:focus-visible .nav-icon--svg {
+    color: #ffffff;
+}
+
+.nav-shop-m__chev {
+    width: 20px;
+    height: 20px;
+    margin-left: auto;
+    margin-right: 6px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-shop-m.is-open .nav-shop-m__chev {
+    transform: rotate(180deg);
+}
+
+.nav-shop-m.is-open .nav-shop-m__btn {
+    color: #ffffff;
+}
+
+.nav-shop-m__list {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-shop-m.is-open .nav-shop-m__list {
+    grid-template-rows: 1fr;
+}
+
+.nav-shop-m__inner {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-shop-m.is-open .nav-shop-m__inner {
+    padding: 8px 0 4px;
+}
+
+.nav-shop-m__link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 10px;
+    border-radius: 14px;
+    color: #d5dbe5;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-decoration: none;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-shop-m.is-open .nav-shop-m__link {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i, 0) * 40ms + 60ms), calc(var(--i, 0) * 40ms + 60ms), 0s, 0s;
+}
+
+.nav-shop-m__link img {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    padding: 4px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.92);
+    object-fit: contain;
+    box-sizing: border-box;
+}
+
+.nav-shop-m__link[data-shop="necklaces"] img {
+    padding: 0;
+    object-fit: cover;
+}
+
+.nav-shop-m__link:hover,
+.nav-shop-m__link:focus-visible,
+.nav-shop-m__link[aria-current="page"] {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shop-menu__panel,
+    .nav-menu .shop-menu a.shop-menu__item,
+    .nav-shop-m__link {
+        transform: none;
+        transition-property: opacity, background-color, color;
+    }
+    .nav-shop-m__list { transition: none; }
+}
+
+/* Read by search engines and screen readers, not shown (e.g. the home page
+   heading, whose words are part of the hero picture) */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
 }

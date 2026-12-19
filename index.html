@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="format-detection" content="telephone=no">
     <title>NavilleraCharms | Custom Italian Charm Bracelets</title>
+    <meta name="description" content="Custom Italian charm bracelets from Navillera Charm Studio. Build your own bracelet charm by charm, or shop ready-made bracelets, charms, necklaces, watch charms and keychains.">
+    <link rel="canonical" href="https://navilleracharms.com/">
+    <meta name="theme-color" content="#0f2a4f">
+    <!-- Link previews (WhatsApp, Instagram, iMessage…) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Navillera Charm Studio">
+    <meta property="og:title" content="NavilleraCharms | Custom Italian Charm Bracelets">
+    <meta property="og:description" content="Custom Italian charm bracelets from Navillera Charm Studio. Build your own bracelet charm by charm, or shop ready-made bracelets, charms, necklaces, watch charms and keychains.">
+    <meta property="og:url" content="https://navilleracharms.com/">
+    <meta property="og:image" content="https://ik.imagekit.io/op6tf5knk/Homepage_PC.png?tr=w-1200,h-630,f-jpg,q-80">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A wrist wearing Navillera charm bracelets: every piece is a piece of you">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
     <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -20,6 +34,7 @@
     <link rel="stylesheet" href="Css_Folder/bracelets.css">
     <link rel="stylesheet" href="Css_Folder/reviews.css">
     <link rel="stylesheet" href="Css_Folder/stack.css">
+    <link rel="stylesheet" href="Css_Folder/popups.css">
 </head>
 
 <body>
@@ -35,6 +50,19 @@
 
                 <ul class="nav-menu">
                     <li><a href="index.html">Home</a></li>
+                    <li class="nav-shop">
+                        <button type="button" class="nav-shop__btn" aria-expanded="false" aria-controls="shopMenu">Shop<svg class="nav-shop__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                        <div class="shop-menu" id="shopMenu">
+                            <div class="shop-menu__panel">
+                                <a href="collection.html?category=links" class="shop-menu__item" data-shop="links" style="--i:0"><span class="shop-menu__pic"><img src="https://ik.imagekit.io/jdwr5wztm/Links.png?tr=w-200" alt="" loading="lazy" decoding="async"></span><span class="shop-menu__label">Charms</span></a>
+                                <a href="collection.html?category=bracelets" class="shop-menu__item" data-shop="bracelets" style="--i:1"><span class="shop-menu__pic"><img src="https://ik.imagekit.io/jdwr5wztm/Bracelet?tr=w-200" alt="" loading="lazy" decoding="async"></span><span class="shop-menu__label">Bracelets</span></a>
+                                <a href="collection.html?category=necklaces" class="shop-menu__item" data-shop="necklaces" style="--i:2"><span class="shop-menu__pic"><img src="images/necklace/necklace-1-thumb.webp" alt="" loading="lazy" decoding="async"></span><span class="shop-menu__label">Necklaces</span></a>
+                                <a href="collection.html?category=watch" class="shop-menu__item" data-shop="watch" style="--i:3"><span class="shop-menu__pic"><img src="https://ik.imagekit.io/jdwr5wztm/watch.png?tr=w-200" alt="" loading="lazy" decoding="async"></span><span class="shop-menu__label">Watch Charms</span></a>
+                                <a href="collection.html?category=keychain" class="shop-menu__item" data-shop="keychain" style="--i:4"><span class="shop-menu__pic"><img src="https://ik.imagekit.io/jdwr5wztm/Keychain.png?tr=w-200" alt="" loading="lazy" decoding="async"></span><span class="shop-menu__label">Keychains</span></a>
+                            </div>
+                        </div>
+                    </li>
+                    <li><a href="popups.html">Pop-ups</a></li>
                     <li><a href="about-us.html">About Us</a></li>
                     <li><a href="size-guide.html">Size Guide</a></li>
                     <li><a href="FAQs.html">FAQs</a></li>
@@ -77,6 +105,28 @@
                         Home
                     </a>
 
+                    <div class="nav-shop-m">
+                        <button type="button" class="nav-item nav-shop-m__btn" aria-expanded="false" aria-controls="shopMenuMobile">
+                            <svg class="nav-icon nav-icon--svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7Z M9 10V6a3 3 0 0 1 6 0v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Shop
+                            <svg class="nav-shop-m__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <div class="nav-shop-m__list" id="shopMenuMobile">
+                            <div class="nav-shop-m__inner">
+                                <a href="collection.html?category=links" class="nav-shop-m__link" data-shop="links" style="--i:0"><img src="https://ik.imagekit.io/jdwr5wztm/Links.png?tr=w-200" alt="" loading="lazy" decoding="async">Charms</a>
+                                <a href="collection.html?category=bracelets" class="nav-shop-m__link" data-shop="bracelets" style="--i:1"><img src="https://ik.imagekit.io/jdwr5wztm/Bracelet?tr=w-200" alt="" loading="lazy" decoding="async">Bracelets</a>
+                                <a href="collection.html?category=necklaces" class="nav-shop-m__link" data-shop="necklaces" style="--i:2"><img src="images/necklace/necklace-1-thumb.webp" alt="" loading="lazy" decoding="async">Necklaces</a>
+                                <a href="collection.html?category=watch" class="nav-shop-m__link" data-shop="watch" style="--i:3"><img src="https://ik.imagekit.io/jdwr5wztm/watch.png?tr=w-200" alt="" loading="lazy" decoding="async">Watch Charms</a>
+                                <a href="collection.html?category=keychain" class="nav-shop-m__link" data-shop="keychain" style="--i:4"><img src="https://ik.imagekit.io/jdwr5wztm/Keychain.png?tr=w-200" alt="" loading="lazy" decoding="async">Keychains</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="popups.html" class="nav-item">
+                        <svg class="nav-icon nav-icon--svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        Pop-ups
+                    </a>
+
                     <a href="about-us.html" class="nav-item">
                         <img src="https://img.icons8.com/material-outlined/24/b6b6b6/info--v1.png" class="nav-icon" alt="About icon" loading="lazy" decoding="async">
                         About Us
@@ -92,10 +142,6 @@
                         FAQs
                     </a>
 
-                    <a href="#collections" class="nav-item">
-                        <img src="https://img.icons8.com/material-outlined/24/b6b6b6/star--v1.png" class="nav-icon" alt="Charm collection icon" loading="lazy" decoding="async">
-                        Charm Collection
-                    </a>
                     <a href="https://navillera.vercel.app/account" class="nav-item">
                         <img src="https://img.icons8.com/material-outlined/24/b6b6b6/user--v1.png" class="nav-icon" alt="My orders icon" loading="lazy" decoding="async">
                         My Orders
@@ -120,6 +166,7 @@
         <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
     </header>
     <section class="intro" aria-label="Hero section">
+        <h1 class="visually-hidden">Navillera Charm Studio: custom Italian charm bracelets</h1>
         <div class="intro__frame">
             <picture>
                 <source media="(max-width: 768px)" srcset="https://ik.imagekit.io/op6tf5knk/Homepage_mobile.png?updatedAt=1791980454610&tr=w-800,q-80">
@@ -129,6 +176,18 @@
             </picture>
             <a href="https://navillera.vercel.app/" class="build">Build Now</a>
         </div>
+    </section>
+    <!-- The next pop-up (Js_Folder/popups.js; hidden while none is coming up) -->
+    <section class="next-popup" id="nextPopup" aria-label="Next pop-up" hidden>
+        <a class="next-popup__card" href="popups.html">
+            <span class="next-popup__date" aria-hidden="true"><span class="next-popup__month"></span><span class="next-popup__day"></span></span>
+            <span class="next-popup__text">
+                <span class="next-popup__label">Next pop-up</span>
+                <span class="next-popup__place"></span>
+                <span class="next-popup__when"></span>
+            </span>
+            <span class="next-popup__cta"><span class="next-popup__cta-text">See all pop-ups</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
     </section>
     <section class="section_1" aria-label="About Italian charm bracelets">
 
@@ -340,7 +399,9 @@
             <nav class="footer-links-row" aria-label="Footer">
                 <div class="link-column">
                     <h3>Shop</h3>
-                    <a href="#collections">Charm Collection</a>
+                    <a href="collection.html?category=links">Charms</a>
+                    <a href="collection.html?category=bracelets">Bracelets</a>
+                    <a href="collection.html?category=necklaces">Necklaces</a>
                     <a href="https://navillera.vercel.app/" target="_blank" rel="noopener noreferrer">Charm Builder</a>
                 </div>
 
@@ -348,6 +409,7 @@
                     <h3>About</h3>
                     <a href="about-us.html">About Us</a>
                     <a href="about-us.html#contact">Contact Us</a>
+                    <a href="popups.html">Pop-ups</a>
                 </div>
 
                 <div class="link-column">
@@ -399,6 +461,7 @@
     <script src="Js_Folder/script.js" defer></script>
     <script src="Js_Folder/bracelets.js" defer></script>
     <script src="Js_Folder/reviews.js" defer></script>
+    <script src="Js_Folder/popups.js" defer></script>
     <script src="Js_Folder/stack.js" defer></script>
     <script src="Js_Folder/smooth-scroll.js" defer></script>
 </body>

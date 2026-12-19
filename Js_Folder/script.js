@@ -99,7 +99,8 @@ if (grid) {
 const hamBtn = document.getElementById('hamBtn');
 const sidebar = document.getElementById('sidebar');
 const sidebarOverlay = document.getElementById('sidebarOverlay');
-const navItems = document.querySelectorAll('.nav-item');
+// Links close the menu; "Shop" only folds its list open, so it doesn't
+const navItems = document.querySelectorAll('.nav-item:not(.nav-shop-m__btn), .nav-shop-m__link');
 
 function setSidebarState(isOpen) {
     document.body.classList.toggle('menu-open', isOpen);
@@ -367,4 +368,67 @@ faqButtons.forEach(button => {
     }, { passive: true });
     navbar.addEventListener('focusin', () => root.classList.remove('nav-hidden'));
     phone.addEventListener('change', update);
+})();
+
+// Shop menu (Css_Folder/navbar.css). Computers: opens on hover (a short
+// grace period lets the pointer travel down to the panel) or on click /
+// Enter; Escape, a click elsewhere or tabbing away closes it. Phones: "Shop"
+// in the side menu folds its links open and shut. Both mark the page you're on.
+(function () {
+    const current = new URLSearchParams(location.search).get('category');
+    if (/collection\.html$/.test(location.pathname) || location.pathname.endsWith('/collection')) {
+        document.querySelectorAll(`[data-shop="${current}"]`).forEach(a => a.setAttribute('aria-current', 'page'));
+    }
+
+    const shop = document.querySelector('.nav-shop');
+    const btn = shop && shop.querySelector('.nav-shop__btn');
+    if (shop && btn) {
+        const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+        let closeTimer = null;
+        // Opened by the pointer resting on it: a click right after keeps it open (instead of shutting it)
+        let byHover = false;
+        const setOpen = (open) => {
+            if (!open) byHover = false;
+            clearTimeout(closeTimer);
+            shop.classList.toggle('is-open', open);
+            btn.setAttribute('aria-expanded', String(open));
+        };
+        const isOpen = () => shop.classList.contains('is-open');
+
+        btn.addEventListener('click', () => {
+            if (byHover) { byHover = false; return; }
+            setOpen(!isOpen());
+        });
+        shop.addEventListener('mouseenter', () => {
+            if (!hover.matches) return;
+            if (!isOpen()) byHover = true;
+            setOpen(true);
+        });
+        shop.addEventListener('mouseleave', () => {
+            if (!hover.matches) return;
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(() => setOpen(false), 180);
+        });
+        shop.addEventListener('focusout', (e) => { if (!shop.contains(e.relatedTarget)) setOpen(false); });
+        document.addEventListener('click', (e) => { if (isOpen() && !shop.contains(e.target)) setOpen(false); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen()) { setOpen(false); btn.focus(); }
+        });
+        // The bar sliding away (scrolling down on computers) takes the panel with it
+        new MutationObserver(() => {
+            if (document.documentElement.classList.contains('nav-hidden')) setOpen(false);
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    const shopM = document.querySelector('.nav-shop-m');
+    const btnM = shopM && shopM.querySelector('.nav-shop-m__btn');
+    if (shopM && btnM) {
+        const setOpenM = (open) => {
+            shopM.classList.toggle('is-open', open);
+            btnM.setAttribute('aria-expanded', String(open));
+        };
+        btnM.addEventListener('click', () => setOpenM(!shopM.classList.contains('is-open')));
+        // On a shop page the list starts open, so you can hop between them
+        if (current && document.querySelector('.nav-shop-m__link[aria-current="page"]')) setOpenM(true);
+    }
 })();

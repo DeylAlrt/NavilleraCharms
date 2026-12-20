@@ -9,9 +9,11 @@
 // Computers: four cards across, gliding to the right without end. The mouse
 // over them eases the glide to a stop; a drag or a sideways trackpad scroll
 // moves them by hand, and the glide carries on when the mouse leaves.
-// Phones: one card at a time. Each stays for its video's length (or a few
-// seconds for a photo), then the row slides right to the next. A swipe moves it,
-// a press-and-hold pauses it.
+// Phones: one card at a time, with the ones either side small and close by,
+// like the stories on Instagram. Each stays for its video's length (or a few
+// seconds for a photo), then the next one comes in from the right: as the row
+// moves, the card leaving shrinks to the left and the next grows into the
+// middle. A swipe moves it, a press-and-hold pauses it.
 // Tapping a card opens it large, with sound. "Wearing …" opens that bracelet's
 // page (product.html), so a review leads straight to it;
 // "Customized Bracelet" leads to the builder.
@@ -36,17 +38,21 @@
     // Phones: how long each card stays (seconds). A video stays for its own
     // length within these limits, and loops if it's shorter.
     const VIDEO_MIN = 6, VIDEO_MAX = 15, PHOTO_SECONDS = 6;
+    // Phones: the cards either side, as a share of the middle one's size, and their gap to it
+    const SIDE_SCALE = 0.5, SIDE_GAP = 10;
+    const STEP_MS = 620;                    // phones: one card to the next
     const wordsSeconds = text => Math.min(10, Math.max(5, 3 + (text || '').length * 0.04));
 
     const phone = window.matchMedia('(max-width: 640px)');
-    const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mod = (a, n) => ((a % n) + n) % n;
     const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOut = t => 1 - Math.pow(1 - t, 4);   // quick to start, settling softly
 
     const ICON = {
         right: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         left: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l10-6.2a.8.8 0 0 0 0-1.4l-10-6.2a.8.8 0 0 0-1.2.7z" fill="currentColor"/></svg>',
+        pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
         close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
         soundOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
         soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -224,8 +230,9 @@
         frame.setAttribute('aria-label', kind === 'video' ? `Watch ${review.name}’s video with sound` : `Open ${review.name}’s review`);
         frame.append(mediaOf(review, false));
         if (kind === 'video') {
+            // The video plays without sound here; a tap opens it with sound
             const play = el('span', 'rv-card__play');
-            play.innerHTML = ICON.play;
+            play.innerHTML = ICON.soundOff;
             frame.append(play);
         }
         const timer = el('span', 'rv-card__timer');
@@ -257,13 +264,16 @@
     let offset = 0;          // how far the row has moved right, in pixels
     let speed = 0;
     let tween = null;
-    let step = 0, setWidth = 0, base = 0, per = 4;
+    let step = 0, setWidth = 0, base = 0, per = 4, cardW = 0;
     let mode = 'still';      // 'glide' (computers), 'step' (phones) or 'still' (they all fit)
     let elapsed = 0;
     let durations = [];
     let lastTime = 0;
     let lastWidth = 0;
     const holds = new Set(); // why it's stopped: hover, focus, touch, viewer, offscreen, tab
+
+    /** Whether it's stopped. The mouse resting on it only stops the computers' glide: the phones' row keeps to its timer. */
+    const held = () => (mode === 'glide' ? holds.size > 0 : [...holds].some(why => why !== 'hover'));
 
     function setHold(why, on) {
         if (on) holds.add(why); else holds.delete(why);
@@ -280,7 +290,8 @@
         // width: four whole, and the one gliding in or out at the edge. A row
         // that stays still keeps to the margins.
         const span = count > per ? railWidth : box.width;
-        const byWidth = mobile ? Math.min(railWidth * 0.76, 340) : (span - gap * (per - 1)) / per;
+        // Phones: room either side for the small cards to show
+        const byWidth = mobile ? Math.min(railWidth * 0.68, 320) : (span - gap * (per - 1)) / per;
         // Short screens: narrower cards, so the heading and a whole card fit on the
         // screen below the navbar: on a phone the card and its words, on a computer its picture and name
         const navbar = document.querySelector('.navbar');
@@ -290,6 +301,7 @@
         const cardWidth = Math.max(Math.min(byWidth, byHeight), mobile ? 200 : 210);
         section.style.setProperty('--card-w', `${cardWidth}px`);
         section.style.setProperty('--gap', `${gap}px`);
+        cardW = cardWidth;
         step = cardWidth + gap;
         setWidth = count * step;
         base = mobile ? (railWidth - cardWidth) / 2 : box.left - rail.getBoundingClientRect().left;
@@ -305,9 +317,12 @@
         node.querySelectorAll('button').forEach(b => { b.tabIndex = -1; });
     }
 
+    let builtMode = null;
     function build() {
+        const wasMode = builtMode;
         const was = step ? offset / step : null;          // where it was, in cards
         const railWidth = measure();
+        builtMode = mode;
         lastWidth = window.innerWidth;
         lead = mode === 'still' ? 0 : Math.ceil(base / setWidth) + 1;
         const sets = mode === 'still' ? 1 : lead + Math.ceil((railWidth - base) / setWidth) + 1;
@@ -316,7 +331,9 @@
         const nodes = [];
         for (let s = 0; s < sets; s++) {
             for (let p = 0; p < count; p++) {
-                const k = mode === 'still' ? p : count - 1 - p;
+                // Phones go left to right (the next one comes in from the right);
+                // computers right to left, as their row glides right
+                const k = mode === 'glide' ? count - 1 - p : p;
                 const node = card(reviews[k], k);
                 if (s !== lead) hideCopy(node);
                 nodes.push(node);
@@ -338,7 +355,8 @@
 
         tween = null;
         // Phones start on the first review; computers with the first four in view
-        offset = (was == null ? Math.min(per, count) : mode === 'step' ? Math.round(was) : was) * step;
+        const start = mode === 'step' ? 0 : Math.min(per, count);
+        offset = (was == null || wasMode !== mode ? start : mode === 'step' ? Math.round(was) : was) * step;
         place();
         markCentre();
         if (entered) cards.forEach(node => node.classList.add('is-shown'));
@@ -347,12 +365,40 @@
     function place() {
         const x = mode === 'still' ? base : base - lead * setWidth + mod(offset, setWidth);
         track.style.transform = `translate3d(${x}px, 0, 0)`;
+        if (mode === 'step') shape(x);
+    }
+
+    /**
+     * Phones: each card's size from how far it is from the middle, so as the row
+     * moves the middle one shrinks away to the side and the next grows into its
+     * place. The small ones sit close to the middle card (SIDE_GAP), not a whole
+     * card's width away.
+     */
+    function shape(x) {
+        const near = cardW / 2 + SIDE_GAP + (SIDE_SCALE * cardW) / 2;   // a side card's centre, from the middle
+        const far = SIDE_SCALE * cardW + SIDE_GAP;                      // and each one after it
+        let middle = null;
+        cards.forEach((node, i) => {
+            const d = (x + i * step - base) / step;                     // cards from the middle (− left, + right)
+            const a = Math.abs(d);
+            if (a > 3.5) return;                                        // off the screen
+            const t = Math.min(a, 1);
+            const scale = 1 - (1 - SIDE_SCALE) * t;
+            const at = Math.sign(d) * (a <= 1 ? a * near : near + (a - 1) * far);
+            node.style.transform = `translate3d(${at - d * step}px, 0, 0) scale(${scale})`;
+            node.style.opacity = String(Math.max(0, 1 - 0.45 * t - 0.4 * Math.max(0, a - 1)));
+            node.style.zIndex = String(10 - Math.round(a * 2));
+            const meta = node.querySelector('.rv-card__meta');
+            if (meta) meta.style.opacity = String(Math.max(0, 1 - a * 2.5));
+            if (a < 0.5) middle = node;
+        });
+        cards.forEach(node => { if (node.classList.contains('is-centre') !== (node === middle)) node.classList.toggle('is-centre'); });
     }
 
     /** Phones: the card in the middle, and which review it is. */
     function centre() {
-        const n = Math.round(offset / step);
-        return { node: cards[lead * count - mod(n, count)], index: mod(n - 1, count) };
+        const node = cards[lead * count - mod(Math.round(offset / step), count)];
+        return { node, index: node ? Number(node.dataset.review) : 0 };
     }
 
     function markCentre() {
@@ -360,16 +406,20 @@
         cards.forEach(node => node.classList.toggle('is-centre', node === middle));
     }
 
+    // The row always moves smoothly, even when the device asks for less motion (the owner's choice)
     function moveTo(to, ms, done) {
-        tween = { from: offset, to, start: performance.now(), ms: calm() ? 1 : ms, done };
+        tween = { from: offset, to, start: performance.now(), ms, done, curve: mode === 'step' ? easeOut : ease };
     }
+
+    /** The way to the next review: phones bring it in from the right, computers from the left. */
+    const forward = () => (mode === 'step' ? -1 : 1);
 
     /** Moves the row one card (+1 right, −1 left). */
     function nudge(direction) {
         if (mode === 'still' || !count) return;
         elapsed = 0;
         const n = (tween ? Math.round(tween.to / step) : Math.round(offset / step)) + direction;
-        moveTo(n * step, mode === 'step' ? 900 : 850, () => {
+        moveTo(n * step, mode === 'step' ? STEP_MS : 850, () => {
             speed = 0;
             if (mode === 'step') arrive();
         });
@@ -399,7 +449,7 @@
 
         if (tween) {
             const t = Math.min((now - tween.start) / tween.ms, 1);
-            offset = tween.from + (tween.to - tween.from) * ease(t);
+            offset = tween.from + (tween.to - tween.from) * tween.curve(t);
             place();
             if (t >= 1) { const done = tween.done; tween = null; if (done) done(); }
             return;
@@ -408,14 +458,14 @@
 
         if (mode === 'glide') {
             // Eases to a stop under the mouse, and back up to speed after
-            const target = holds.size ? 0 : GLIDE;
+            const target = held() ? 0 : GLIDE;
             speed += (target - speed) * (1 - Math.exp(-dt * 3.5));
             if (target === 0 && Math.abs(speed) < 1) speed = 0;
             if (speed) { offset += speed * dt; place(); }
         } else if (mode === 'step') {
-            if (!holds.size) {
+            if (!held()) {
                 elapsed += dt;
-                if (elapsed >= (durations[centre().index] || PHOTO_SECONDS)) nudge(1);
+                if (elapsed >= (durations[centre().index] || PHOTO_SECONDS)) nudge(forward());
             }
             paintTimer();
         }
@@ -536,8 +586,8 @@
     section.addEventListener('focusin', e => { if (e.target.matches(':focus-visible') && e.target.closest('.reviews__rail')) setHold('focus', true); });
     section.addEventListener('focusout', () => setHold('focus', false));
     section.addEventListener('keydown', e => {
-        if (e.key === 'ArrowRight') { e.preventDefault(); nudge(1); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(-1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); nudge(forward()); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); nudge(-forward()); }
     });
 
     document.addEventListener('visibilitychange', () => setHold('tab', document.hidden));
@@ -600,19 +650,35 @@
         const media = mediaOf(review, true);
         const pieces = [media];
         if (kind === 'video') {
+            // Pause and sound: two plain icons over the video, like a story's
+            const controls = el('div', 'rv-viewer__controls');
+            const pause = el('button', 'rv-viewer__btn rv-viewer__pause');
+            pause.type = 'button';
             const sound = el('button', 'rv-viewer__btn rv-viewer__sound');
             sound.type = 'button';
+            const paintPause = () => {
+                pause.innerHTML = media.paused ? ICON.play : ICON.pause;
+                pause.setAttribute('aria-label', media.paused ? 'Play the video' : 'Pause the video');
+                pop(pause);
+            };
             const paint = () => {
                 sound.innerHTML = media.muted ? ICON.soundOff : ICON.soundOn;
                 sound.setAttribute('aria-label', media.muted ? 'Turn the sound on' : 'Turn the sound off');
+                pop(sound);
             };
+            const toggle = () => (media.paused ? media.play().catch(() => {}) : media.pause());
+            pause.addEventListener('click', e => { e.stopPropagation(); toggle(); });
             sound.addEventListener('click', e => { e.stopPropagation(); media.muted = !media.muted; paint(); });
-            media.addEventListener('click', () => (media.paused ? media.play().catch(() => {}) : media.pause()));
+            media.addEventListener('click', toggle);
+            media.addEventListener('play', paintPause);
+            media.addEventListener('pause', paintPause);
             media.muted = false;
             // If the browser won't play sound yet, it plays muted and the button turns it on
             media.play().catch(() => { media.muted = true; paint(); media.play().catch(() => {}); });
             paint();
-            pieces.push(sound);
+            paintPause();
+            controls.append(pause, sound);
+            pieces.push(controls);
         }
         parts.media.replaceChildren(...pieces);
 
@@ -629,6 +695,13 @@
         parts.box.classList.remove('is-swap');
         void parts.box.offsetWidth;
         parts.box.classList.add('is-swap');
+    }
+
+    /** A button's icon pops in when it changes */
+    function pop(button) {
+        button.classList.remove('is-pop');
+        void button.offsetWidth;
+        button.classList.add('is-pop');
     }
 
     function openViewer(k, from) {

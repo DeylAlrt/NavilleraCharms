@@ -18,7 +18,8 @@
     // spend stays here while the cart is below it, and works once it's reached.
     let appliedPromo = null;
 
-    // --- Bundle offer: 10 Premium or Dangling links → up to 8 Classic links free.
+    // --- Bundle offer: 10 Premium, Dangling or Custom links → up to 8 Classic links free
+    // (photo, locket and Spotify charms count as Premium).
     // One bundle per order; the priciest Classic links are the free ones. A copy of
     // the charm builder's src/lib/linkBundle.ts (the server prices orders with that
     // one) - keep the two the same. ---
@@ -26,7 +27,7 @@
         premiumNeeded: 10,
         freeClassic: 8,
         // Builder categories in Supabase ("Gold Premium Charms" is in "Premium Charms")
-        premium: ['Premium Charms', 'Animals', 'Cars', 'Characters', 'Flags', 'Sports', 'Dangling Charms'],
+        premium: ['Premium Charms', 'Animals', 'Cars', 'Characters', 'Flags', 'Sports', 'Dangling Charms', 'Custom Charms', 'Locket Charms', 'Spotify Charms'],
         classic: ['Plain Charms', 'Colored Charms', 'Concave Charms', 'Gold Outline Charms'],
     };
 
@@ -73,7 +74,7 @@
         const { premiumNeeded, freeClassic } = LINK_BUNDLE;
         if (!b.unlocked) {
             if (b.premiumCount === 0) return null;
-            return `${b.premiumCount}/${premiumNeeded} Premium charms. Add ${b.premiumToGo} more Premium or Dangling charm${b.premiumToGo === 1 ? '' : 's'} to get ${freeClassic} Classic charms free.`;
+            return `${b.premiumCount}/${premiumNeeded} Premium charms. Add ${b.premiumToGo} more Premium, Dangling or Custom charm${b.premiumToGo === 1 ? '' : 's'} to get ${freeClassic} Classic charms free.`;
         }
         if (b.freeLeft > 0) return `You can now pick ${freeClassic} free Classic charms (Plain, Colored, Concave or Outline charms). ${b.freeLeft} of ${freeClassic} left.`;
         return `All ${freeClassic} free Classic charms picked. You save ${b.saving.toFixed(2)} AED.`;

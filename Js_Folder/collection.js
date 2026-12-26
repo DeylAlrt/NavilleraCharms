@@ -86,7 +86,9 @@
         const hasPhoto = !!item.file;
         const addable = !item.soldOut;
         // A Spotify charm: a wide live tile, and a window for the song (Js_Folder/spotify-charm.js)
-        const spotify = window.NavilleraSpotifyCharm && window.NavilleraSpotifyCharm.isSpotify(item.group) ? window.NavilleraSpotifyCharm : null;
+        // (known by its section, "Spotify Charms": it has no builder category until the builder sells it)
+        const sp = window.NavilleraSpotifyCharm;
+        const spotify = sp && (sp.isSpotify(sub.name) || sp.isSpotify(item.group)) ? sp : null;
 
         tile.className = `charm-tile ${matClass}${hasPhoto ? ' has-photo' : ''}${spotify ? ' charm-tile--wide' : ''}${item.soldOut ? ' is-sold-out' : ''}${addable ? ' is-addable' : ''}`;
         tile.title = item.soldOut ? `${item.label} (sold out)` : `Tap to add ${item.label} to cart`;

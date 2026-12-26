@@ -802,7 +802,7 @@
             deliveryOptionId: option.id,
             paymentMethod,
             promoCode: activePromo() ? appliedPromo.code : '',
-            items: cart.map(i => ({ subcollection: i.subcollection, file: i.file, qty: i.qty, ...(i.photo ? { photo: { path: i.photo.path, crop: i.photo.crop } } : {}), ...(i.size ? { size: i.size } : {}), ...(i.necklace ? { necklace: i.necklace } : {}), ...(i.spotify ? { spotify: { track: i.spotify.track, song: i.spotify.song, artist: i.spotify.artist, colour: i.spotify.colour } } : {}) })),
+            items: cart.map(i => ({ subcollection: i.subcollection, file: i.file, qty: i.qty, ...(i.photo ? { photo: { path: i.photo.path, crop: i.photo.crop } } : {}), ...(i.size ? { size: i.size } : {}), ...(i.necklace ? { necklace: i.necklace } : {}), ...(i.spotify ? { spotify: { track: i.spotify.track, song: i.spotify.song, artist: i.spotify.artist, colour: i.spotify.colour, ink: i.spotify.ink } } : {}) })),
             website: data.website || '',
             turnstileToken: humanCheck ? humanCheck.getToken() : '',
         };

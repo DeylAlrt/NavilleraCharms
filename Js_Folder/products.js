@@ -123,8 +123,10 @@ window.NavilleraProducts = (function () {
     function toCatalogue(rows) {
         const shop = (typeof SHOP !== 'undefined') ? SHOP : {};
         const settings = {};      // section name → { unit, sortAZ, order }
-        // The photo charms come first on Charms (the locket is their switch, below)
+        // The photo charms come first on Charms (the locket and the Spotify charms are their switches, below)
         settings['Custom Charms'] = { order: -1 };
+        // (the Spotify charms come next if there's ever no Custom Charms to switch from)
+        settings['Spotify Charms'] = { order: -0.5 };
         let order = 0;
         Object.values(shop).forEach(sections => sections.forEach(s => {
             settings[s.name] = { unit: s.unit, sortAZ: !!s.sortAZ, order: order++ };
@@ -160,12 +162,16 @@ window.NavilleraProducts = (function () {
             const names = new Set(all.map(s => s.name));
             // "Gold X" with an "X" next to it becomes X's Gold toggle
             const golds = new Map(all.filter(s => s.name.startsWith('Gold ') && names.has(s.name.slice(5))).map(s => [s.name.slice(5), s]));
-            // The locket is Custom Charms' "Locket Charm" switch, not a section of its own
-            const locket = names.has('Custom Charms') ? all.find(s => s.name === 'Locket Charms') : null;
+            // The locket and the Spotify charms are Custom Charms' "Locket Charm" and
+            // "Spotify Charm" switches, not sections of their own
+            const variants = !names.has('Custom Charms') ? [] : [['Locket Charms', 'Locket Charm'], ['Spotify Charms', 'Spotify Charm']]
+                .map(([name, label]) => { const s = all.find(x => x.name === name); return s ? { ...s, label, backLabel: 'Photo Charm' } : null; })
+                .filter(Boolean);
+            const isVariant = s => variants.some(v => v.name === s.name);
             catalogue[category] = all
-                .filter(s => !(s.name.startsWith('Gold ') && names.has(s.name.slice(5))) && s !== locket)
+                .filter(s => !(s.name.startsWith('Gold ') && names.has(s.name.slice(5))) && !isVariant(s))
                 .map(s => (golds.has(s.name) ? { ...s, gold: golds.get(s.name) } : s))
-                .map(s => (locket && s.name === 'Custom Charms' ? { ...s, variant: { ...locket, label: 'Locket Charm', backLabel: 'Photo Charm' } } : s))
+                .map(s => (variants.length && s.name === 'Custom Charms' ? { ...s, variants } : s))
                 .sort((a, b) => a.order - b.order);
         });
         return catalogue;

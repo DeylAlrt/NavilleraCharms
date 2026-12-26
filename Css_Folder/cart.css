@@ -1063,3 +1063,14 @@ html.dark-mode .cart-bundle-pop {
 html.dark-mode .cart-bundle-pop__icon {
     background: #4a2333;
 }
+
+/* ---------- A Spotify charm in the cart: its song and artist under the name (Js_Folder/spotify-charm.js) ---------- */
+.cart-item__song {
+    font-size: 0.82rem;
+    color: #5a6b85;
+}
+
+.cart-item__song strong { color: #1c2b4b; font-weight: 600; }
+
+html.dark-mode .cart-item__song { color: #a9b6c9; }
+html.dark-mode .cart-item__song strong { color: #e5e7eb; }

@@ -261,7 +261,8 @@ body {
 .subcollection__title {
     display: flex;
     align-items: center;
-    gap: 12px;
+    flex-wrap: wrap;   /* Custom Charms' switches go under the name on phones */
+    gap: 8px 12px;
 }
 
 /* Concave Links Gold / Silver toggle - shows the finish you'll switch to */
@@ -336,6 +337,7 @@ html.nav-hidden .collection-toolbar {
     border-radius: 999px;
     padding: 6px 14px;
     min-height: 32px;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }

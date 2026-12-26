@@ -81,12 +81,14 @@
        BUILDERS - charm tiles & subcollection sections
        ========================================================== */
 
-    function buildTile(item, matClass, sub) {
+    function buildTile(item, matClass, sub, index) {
         const tile = document.createElement('div');
         const hasPhoto = !!item.file;
         const addable = !item.soldOut;
+        // A Spotify charm: a wide live tile, and a window for the song (Js_Folder/spotify-charm.js)
+        const spotify = window.NavilleraSpotifyCharm && window.NavilleraSpotifyCharm.isSpotify(item.group) ? window.NavilleraSpotifyCharm : null;
 
-        tile.className = `charm-tile ${matClass}${hasPhoto ? ' has-photo' : ''}${item.soldOut ? ' is-sold-out' : ''}${addable ? ' is-addable' : ''}`;
+        tile.className = `charm-tile ${matClass}${hasPhoto ? ' has-photo' : ''}${spotify ? ' charm-tile--wide' : ''}${item.soldOut ? ' is-sold-out' : ''}${addable ? ' is-addable' : ''}`;
         tile.title = item.soldOut ? `${item.label} (sold out)` : `Tap to add ${item.label} to cart`;
         tile.dataset.label = item.label.toLowerCase();
 
@@ -112,6 +114,11 @@
                     photoCharm.open(product, tile.querySelector('.charm-photo'));
                     return;
                 }
+                // A Spotify charm asks for the song (its metal is the tile that was tapped)
+                if (spotify) {
+                    spotify.open(product);
+                    return;
+                }
                 window.NavilleraCart.add(product, tile.querySelector('.charm-photo'));
             };
 
@@ -125,7 +132,9 @@
         }
 
         // --- Photo or glyph ---
-        if (hasPhoto) {
+        if (spotify) {
+            tile.appendChild(spotify.tilePicture(item, index));
+        } else if (hasPhoto) {
             const img = document.createElement('img');
             img.className = 'charm-photo sk';
             img.src = charmImageUrl(item.file);
@@ -172,8 +181,9 @@
 
         // Subcollections with a `gold` variant get a Silver/Gold toggle
         const goldSub = sub.gold ? { ...sub, ...sub.gold } : null;
-        // Custom Charms: the photo charms, or the locket with its "Locket Charm" switch
-        const altSub = sub.variant ? { ...sub, ...sub.variant } : null;
+        // Custom Charms: the photo charms, or the locket / the Spotify charms with their
+        // "Locket Charm" / "Spotify Charm" switches
+        const variants = sub.variants || [];
 
         // --- Section wrapper ---
         const section = document.createElement('section');
@@ -187,7 +197,7 @@
             <div class="subcollection__title">
                 <h2>${sub.name}</h2>
                 ${goldSub ? '<button type="button" class="gold-toggle-btn">Gold</button>' : ''}
-                ${altSub ? `<button type="button" class="variant-toggle-btn" aria-pressed="false">${sub.variant.label}</button>` : ''}
+                ${variants.map(v => `<button type="button" class="variant-toggle-btn" aria-pressed="false">${v.label}</button>`).join('')}
             </div>
             <span class="subcollection__price"></span>
         `;
@@ -218,8 +228,8 @@
             // Sections marked `sortItems: true` show their links A–Z
             if (subData.sortItems) items.sort((a, b) => a.label.localeCompare(b.label));
 
-            items.forEach(item => {
-                grid.appendChild(bracelets ? bracelets.card(item, subData, currentCategory) : buildTile(item, matClass, subData));
+            items.forEach((item, i) => {
+                grid.appendChild(bracelets ? bracelets.card(item, subData, currentCategory) : buildTile(item, matClass, subData, i));
             });
             syncCartBadges();
         };
@@ -238,15 +248,32 @@
             });
         }
 
-        // --- Swap between the photo charms and the locket ---
-        if (altSub) {
-            const btn = header.querySelector('.variant-toggle-btn');
-            btn.addEventListener('click', () => {
-                const on = btn.classList.toggle('is-on');
-                btn.setAttribute('aria-pressed', String(on));
-                btn.textContent = on ? sub.variant.backLabel : sub.variant.label;
-                renderItems(on ? altSub : sub);
-            });
+        // --- Swap between the photo charms and the locket / the Spotify charms
+        // (the switch that's on reads "Photo Charm", to go back) ---
+        if (variants.length) {
+            const btns = [...header.querySelectorAll('.variant-toggle-btn')];
+            btns.forEach((btn, i) => btn.addEventListener('click', () => {
+                const on = !btn.classList.contains('is-on');
+                btns.forEach((b, j) => {
+                    const lit = on && j === i;
+                    b.classList.toggle('is-on', lit);
+                    b.setAttribute('aria-pressed', String(lit));
+                    b.textContent = lit ? variants[j].backLabel : variants[j].label;
+                });
+                renderItems(on ? { ...sub, ...variants[i] } : sub);
+            }));
+
+            // Search: "spotify" or "locket" turns on the switch whose charms match
+            // (and a search for a photo charm turns it back off)
+            const has = (set, q) => set.items.some(raw => parseItem(raw).label.toLowerCase().includes(q));
+            section.showMatching = (q) => {
+                const lit = btns.findIndex(b => b.classList.contains('is-on'));
+                const showing = lit >= 0 ? variants[lit] : sub;
+                if (has(showing, q)) return;
+                const i = variants.findIndex(v => has(v, q) || v.label.toLowerCase().includes(q));
+                if (i >= 0) btns[i].click();
+                else if (lit >= 0 && has(sub, q)) btns[lit].click();
+            };
         }
 
         section.append(header, grid);
@@ -377,6 +404,7 @@
 
         resultsEl.querySelectorAll('.subcollection').forEach(section => {
             let sectionHasMatch = false;
+            if (q && section.showMatching) section.showMatching(q);
             section.querySelectorAll('.charm-tile, .bracelet-card').forEach(tile => {
                 const matches = !q || tile.dataset.label.includes(q);
                 tile.hidden = !matches;

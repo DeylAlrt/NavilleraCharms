@@ -11,7 +11,7 @@
    (scripts/make-photo-charm-assets.mjs makes the pictures).
    ============================================================== */
 window.NavilleraPhotoCharm = (function () {
-    const API = 'https://navillera.vercel.app/api';
+    const API = 'https://builder.navilleracharms.com/api';
     const ASSETS = 'https://bdmblwuvbcfosadnmskv.supabase.co/storage/v1/object/public/charms/photo-charm/v2';
 
     // Today's names, and the old ones (carts from before the rename: products.js)

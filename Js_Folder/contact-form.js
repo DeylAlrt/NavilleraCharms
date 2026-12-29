@@ -1,6 +1,6 @@
 // The contact form on the FAQs and About Us pages. Messages are sent by the
-// charm builder's server (navillera.vercel.app), which checks for spam first.
-const CONTACT_ENDPOINT = 'https://navillera.vercel.app/api/contact';
+// charm builder's server (builder.navilleracharms.com), which checks for spam first.
+const CONTACT_ENDPOINT = 'https://builder.navilleracharms.com/api/contact';
 
 (function () {
     const form = document.getElementById('contactForm');

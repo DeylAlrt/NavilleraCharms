@@ -4,7 +4,7 @@
     // Orders, promo codes and online payments go through the charm builder's
     // server, which prices the cart itself from the products in Supabase and
     // emails the shop - prices and names in the browser are never trusted.
-    const API = 'https://navillera.vercel.app/api';
+    const API = 'https://builder.navilleracharms.com/api';
     const ZIINA_PAYMENT_ENDPOINT = `${API}/shop-payment-intent`;
     const ORDER_ENDPOINT = `${API}/shop-order`;
     const PROMO_ENDPOINT = `${API}/check-promo`;

@@ -1,7 +1,7 @@
 /* ==============================================================
    BACKUP LIST - products now live in Supabase.
    Add products and change prices, photos, sold out and hiding in the
-   admin panel: https://navillera.vercel.app/admin - the site shows
+   admin panel: https://builder.navilleracharms.com/admin - the site shows
    them within about a minute (Js_Folder/products.js). This file is
    only used if Supabase can't be reached, so it doesn't need to be
    kept up to date. The section settings below (unit, sortAZ) are

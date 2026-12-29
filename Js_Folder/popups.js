@@ -1,6 +1,6 @@
 // Pop-ups: where and when to find the shop's stall.
 //
-// The pop-ups are added in the admin panel (https://navillera.vercel.app/admin
+// The pop-ups are added in the admin panel (https://builder.navilleracharms.com/admin
 // → Pop-ups) and read from the Supabase `popups` table. Each runs from its
 // first day to its last (the same day for one day), opening and closing at the
 // same times each day, and can have an event name ("Spot Camp 2026") and a

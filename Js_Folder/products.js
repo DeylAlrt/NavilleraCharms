@@ -1,6 +1,6 @@
 // Products come from the Supabase `products` table, so prices, sold out,
 // hiding and new products are changed in the admin panel
-// (https://navillera.vercel.app/admin) - no code change or redeploy. If
+// (https://builder.navilleracharms.com/admin) - no code change or redeploy. If
 // Supabase can't be reached, the collection pages use Js_Folder/catalogue-data.js
 // as a backup.
 //

@@ -1,6 +1,6 @@
 // Customer reviews on the homepage.
 //
-// The reviews are added in the admin panel (https://navillera.vercel.app/admin
+// The reviews are added in the admin panel (https://builder.navilleracharms.com/admin
 // → Reviews) and read from the Supabase `reviews` table. Each one is a looping
 // video, a photo, or just the customer's words, with their name, an optional
 // face photo and the bracelet they're wearing. The section stays hidden until
@@ -33,7 +33,7 @@
     const COLUMNS = 'id,name,quote,video_path,poster_path,photo_path,avatar_path,wearing';
 
     const GLIDE = 56;                       // computers: pixels a second
-    const BUILDER_URL = 'https://navillera.vercel.app/';
+    const BUILDER_URL = 'https://builder.navilleracharms.com/';
     const CUSTOM_PICTURE = 'https://ik.imagekit.io/jdwr5wztm/image1.png?tr=w-120,q-70';
     // Phones: how long each card stays (seconds). A video stays for its own
     // length within these limits, and loops if it's shorter.

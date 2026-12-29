@@ -1,7 +1,7 @@
 // Spam protection for the order and contact forms:
 //   - a hidden "website" field people never see, so only bots fill it in
 //   - Cloudflare Turnstile, the "I'm human" check (shows once SITE_KEY is filled in)
-// The charm builder's server (navillera.vercel.app) checks both before
+// The charm builder's server (builder.navilleracharms.com) checks both before
 // sending any order or message.
 window.NavilleraHumanCheck = (function () {
     // Cloudflare Turnstile site key (public). Leave empty to turn the check off.

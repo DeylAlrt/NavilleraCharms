@@ -9,13 +9,34 @@
 // poster (Canva): Luxurious Script and Poppins; Tinos and Baskervville
 // stand in for Times New Roman MT Condensed and ITC New Baskerville, which
 // can't be used on a website.
+//
+// The charm builder (builder.navilleracharms.com) shows it too, from this
+// same file: <script src=".../Js_Folder/sale-popup.js" data-ends-at="(ISO
+// time)">. There the sale's end comes from that attribute, and SHOP NOW
+// closes the card (the visitor is already shopping).
 (function () {
-    const P = window.NavilleraProducts;
+    const SCRIPT = document.currentScript;
+    // The site's folder, wherever this file is loaded from (the pictures and styles are next to it)
+    const BASE = SCRIPT && SCRIPT.src ? new URL('../', SCRIPT.src).href : '';
+    const P = window.NavilleraProducts || builderProducts(SCRIPT && SCRIPT.dataset.endsAt);
     if (!P) return;
+    const IN_BUILDER = !window.NavilleraProducts;
+
+    /** In the builder: the sale's end from the script tag, and the shop's pictures as products.js finds them. */
+    function builderProducts(endsAt) {
+        if (!endsAt) return null;
+        const PICTURES_URL = 'https://bdmblwuvbcfosadnmskv.supabase.co/storage/v1/object/public/charms';
+        return {
+            load: () => Promise.resolve([]),
+            saleEndsAt: () => endsAt,
+            pictureUrl: file => `${PICTURES_URL}/thumbs/${file.replace(/\.(png|jpe?g|webp)$/i, '').split('/').map(encodeURIComponent).join('/')}.webp`,
+        };
+    }
 
     const SEEN_KEY = 'navillera-sale-seen';
     const FONTS_URL = 'https://fonts.googleapis.com/css2?family=Luxurious+Script&family=Tinos:wght@700&family=Baskervville:ital,wght@1,700&family=Poppins:ital,wght@0,700;0,800;1,800&display=swap';
-    const SHOP_URL = 'collection.html?category=links';
+    const SHOP_URL = `${BASE}collection.html?category=links`;
+    const STYLES_URL = `${BASE}Css_Folder/sale-popup.css`;
 
     /** The sale's last day in the UAE ("8 Jan"): an end at midnight belongs to the day before. */
     const lastDay = endsAt => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Dubai' })
@@ -91,7 +112,7 @@
     <filter id="scSoftShadow" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0.8" dy="1.4" stdDeviation="0.6" flood-color="#000" flood-opacity="0.13"/></filter>
   </defs>
   <rect width="461" height="577" fill="#f5f5f5"/>
-  <image class="sc-photo" href="images/sale/hands.webp" width="461" height="292" preserveAspectRatio="xMidYMid slice"/>
+  <image class="sc-photo" href="${BASE}images/sale/hands.webp" width="461" height="292" preserveAspectRatio="xMidYMid slice"/>
   <g class="sc-mosaic" fill="none" stroke="#c4ecff" stroke-width="1.35" stroke-linecap="round">
     ${bands.map((d, i) => `<path style="--i:${i}" d="${d}"/>`).join('')}
   </g>
@@ -100,7 +121,7 @@
     <path class="sc-pixel-spark" style="--i:1" stroke="#dcf0fa" stroke-width="1.45" d="${pixelSpark(94, 70, 19, 23)}"/>
   </g>
   <g transform="translate(64 45) scale(8 9)"><path class="sc-pixel-spark" style="--i:2" fill="#cfe6f3" d="${SPARK}"/></g>
-  <image class="sc-logo" href="images/sale/navi.png" x="197" y="12" width="70" height="45.2"/>
+  <image class="sc-logo" href="${BASE}images/sale/navi.png" x="197" y="12" width="70" height="45.2"/>
 
   <g class="sc-title">
     <path stroke="#ff7ebc" stroke-width="1.7" d="M312 307.3H448M63 328.3H147"/>
@@ -148,6 +169,18 @@
     const CLOSE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`;
     const ENVELOPE_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 6.5L12 13l8.5-6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+    let stylesReady = null;
+    function loadStyles() {
+        if (!stylesReady) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = STYLES_URL;
+            stylesReady = new Promise(resolve => { link.onload = link.onerror = resolve; });
+            document.head.appendChild(link);
+        }
+        return stylesReady;
+    }
+
     let fontsReady = null;
     function loadFonts() {
         if (fontsReady) return fontsReady;
@@ -188,7 +221,7 @@
     async function open(endsAt) {
         if (pop) return;
         const returnFocus = document.activeElement;
-        await Promise.all([loadFonts(), loadImage('images/sale/hands.webp')]);
+        await Promise.all([loadStyles(), loadFonts(), loadImage(`${BASE}images/sale/hands.webp`)]);
         if (pop) return;
         if (reopenBtn) reopenBtn.classList.remove('is-shown');
 
@@ -206,7 +239,9 @@
                     <div class="sale-env__flap"><div class="sale-env__flap-out">${ENVELOPE_FLAP}</div><div class="sale-env__flap-in">${ENVELOPE_FLAP_INSIDE}</div></div>
                     <div class="sale-card">${cardSvg()}
                         <button type="button" class="sale-pop__close" aria-label="Close">${CLOSE_ICON}</button>
-                        <a class="sale-pop__shop" href="${SHOP_URL}">SHOP NOW</a>
+                        ${IN_BUILDER
+                            ? '<button type="button" class="sale-pop__shop">SHOP NOW</button>'
+                            : `<a class="sale-pop__shop" href="${SHOP_URL}">SHOP NOW</a>`}
                     </div>
                     <div class="sale-env__pocket">${ENVELOPE_POCKET}</div>
                     <span class="sale-env__seal">${SEAL}</span>
@@ -219,7 +254,10 @@
         pop = { el, returnFocus, skip: () => {} };
         el.querySelector('.sale-pop__backdrop').addEventListener('click', close);
         el.querySelector('.sale-pop__close').addEventListener('click', close);
-        el.querySelector('.sale-pop__shop').addEventListener('click', () => { try { sessionStorage.setItem(SEEN_KEY, '1'); } catch {} });
+        el.querySelector('.sale-pop__shop').addEventListener('click', () => {
+            try { sessionStorage.setItem(SEEN_KEY, '1'); } catch {}
+            if (IN_BUILDER) close();
+        });
         document.addEventListener('keydown', onKey);
         el.focus({ preventScroll: true });
         play(el, pop);
@@ -242,8 +280,6 @@
             skipped = true;
             running.forEach(a => { try { a.finish(); } catch {} });
             el.classList.add('is-open');
-            // The X is on the card now: take the focus there unless the visitor has moved it
-            if (pop === state && document.activeElement === el) el.querySelector('.sale-pop__close').focus({ preventScroll: true });
         };
         state.skip = finish;
         $('.sale-env').addEventListener('click', finish);
@@ -274,8 +310,12 @@
                 { transform: 'translate(-50%, -50%) rotate(0deg) scale(1.6)', opacity: 0 },
             ], { duration: 520, easing: 'ease-in-out' });
             if (skipped) return;
-            // The flap goes behind the card halfway round
-            const flapOpen = anim(flap, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(180deg)' }], { duration: 520, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
+            // The flap folds up over its top edge, showing its inside, and goes behind the card halfway
+            const flapOpen = anim(flap, [
+                { transform: 'scaleY(1)', easing: 'cubic-bezier(0.55, 0, 1, 0.45)' },
+                { transform: 'scaleY(0)', offset: 0.5, easing: 'cubic-bezier(0, 0.55, 0.45, 1)' },
+                { transform: 'scaleY(-1)' },
+            ], { duration: 520 });
             setTimeout(() => flap.classList.add('is-behind'), 260);
             await flapOpen;
             if (skipped) return;
@@ -314,9 +354,10 @@
     }
 
     function start() {
-        P.load().then(rows => {
+        P.load().then(async rows => {
             const endsAt = P.saleEndsAt(rows);
             if (!endsAt || Date.parse(endsAt) <= Date.now()) return;
+            await loadStyles();
             addReopen(endsAt);
             let seen = false;
             try { seen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch {}

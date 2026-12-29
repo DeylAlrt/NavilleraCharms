@@ -63,7 +63,7 @@
     // Items are either { label, soldOut, file } objects or strings ("Label*" = sold out)
     function parseItem(raw) {
         if (raw && typeof raw === 'object') {
-            return { label: raw.label, soldOut: !!raw.soldOut, file: raw.file || null, price: raw.price, group: raw.group || null, description: raw.description || '', soldOutOptions: raw.soldOutOptions || null };
+            return { label: raw.label, soldOut: !!raw.soldOut, file: raw.file || null, price: raw.price, wasPrice: raw.wasPrice ?? null, group: raw.group || null, description: raw.description || '', soldOutOptions: raw.soldOutOptions || null };
         }
         const soldOut = raw.trim().endsWith('*');
         const label = soldOut ? raw.trim().slice(0, -1).trim() : raw.trim();
@@ -106,6 +106,8 @@
                     file: item.file,
                     label: item.label,
                     price: item.price ?? sub.price,
+                    // On sale: the normal price, crossed out in the cart (products.js → withSale)
+                    wasPrice: item.wasPrice ?? null,
                     subcollection: sub.name,
                     group: item.group || null,
                     img: item.file ? charmImageUrl(item.file) : null,
@@ -214,7 +216,12 @@
         const renderItems = (subData) => {
             // A section whose charms have different prices (set in Supabase) shows its lowest
             const from = subData.samePrice === false ? 'from ' : '';
-            priceEl.innerHTML = `${from}${formatPrice(subData.price)} &middot; ${subData.unit}`;
+            // On sale (products.js → withSale): the normal price crossed out, and a Sale tag
+            const sale = subData.wasPrice != null && subData.wasPrice > subData.price;
+            priceEl.classList.toggle('is-sale', sale);
+            priceEl.innerHTML = sale
+                ? `${from}<s class="subcollection__was">${formatPrice(subData.wasPrice)}</s> <span class="subcollection__now">${formatPrice(subData.price)}</span> &middot; ${subData.unit} <span class="sale-tag">Sale</span>`
+                : `${from}${formatPrice(subData.price)} &middot; ${subData.unit}`;
             grid.innerHTML = '';
 
             if (subData.items.length === 0) {

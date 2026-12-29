@@ -553,8 +553,11 @@
             const key = itemKey(item);
             const free = bundle.freeQty.get(key) || 0;
             const fullPrice = (item.price * item.qty).toFixed(2);
+            // On sale (products.js → withSale): the normal price crossed out
+            const onSale = item.wasPrice != null && item.wasPrice > item.price;
             const priceHtml = free > 0
-                ? `<s class="cart-item__was">${fullPrice} AED</s> ${(item.price * (item.qty - free)).toFixed(2)} AED <span class="cart-item__free">${free === item.qty ? 'Free' : `${free} free`}</span>`
+                ? `<s class="cart-item__was">${((onSale ? item.wasPrice : item.price) * item.qty).toFixed(2)} AED</s> ${(item.price * (item.qty - free)).toFixed(2)} AED <span class="cart-item__free">${free === item.qty ? 'Free' : `${free} free`}</span>`
+                : onSale ? `<s class="cart-item__was">${(item.wasPrice * item.qty).toFixed(2)} AED</s> ${fullPrice} AED <span class="sale-tag">Sale</span>`
                 : `${fullPrice} AED`;
             const row = document.createElement('div');
             row.className = 'cart-item';
@@ -968,6 +971,8 @@
             cart.forEach(item => {
                 const now = latest.get(baseKey(item));
                 if (now && now.price !== item.price) { item.price = now.price; changed = true; }
+                // A sale starting or ending
+                if (now && (now.wasPrice ?? null) !== (item.wasPrice ?? null)) { item.wasPrice = now.wasPrice ?? null; changed = true; }
                 if (now && now.group && now.group !== item.group) { item.group = now.group; changed = true; }
             });
             if (changed) persist();

@@ -907,6 +907,38 @@ html.dark-mode .cart-promo__input {
     color: #d1293d;
 }
 
+.cart-result__box {
+    animation: cart-result-in 0.34s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes cart-result-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.9); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Checking the payment with Ziina: a turning ring */
+.cart-result__spin {
+    display: block;
+    width: 38px;
+    height: 38px;
+    margin: 4px auto 14px;
+    border-radius: 50%;
+    border: 3px solid #d6eaff;
+    border-top-color: #1c2b4b;
+    animation: cart-result-spin 0.8s linear infinite;
+}
+
+@keyframes cart-result-spin { to { transform: rotate(360deg); } }
+
+.cart-result__box--checking .cart-result__title,
+.cart-result__box--waiting .cart-result__title {
+    color: #1c2b4b;
+}
+
+.cart-result__box--waiting .cart-result__icon {
+    color: #2d79ba;
+}
+
 .cart-result__box--success .cart-result__icon {
     color: #2e7d4f;
 }

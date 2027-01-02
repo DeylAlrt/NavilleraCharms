@@ -5,6 +5,14 @@
 // sending any order or message.
 window.NavilleraHumanCheck = (function () {
     // Cloudflare Turnstile site key (public). Leave empty to turn the check off.
+    // Turning it on takes three keys from one Turnstile widget (Cloudflare dashboard →
+    // Turnstile; its hostnames: navilleracharms.com, www.navilleracharms.com and
+    // builder.navilleracharms.com), all on the same day:
+    //   1. the site key here
+    //   2. the same site key as NEXT_PUBLIC_TURNSTILE_SITE_KEY in the builder's Vercel project
+    //   3. the secret key as TURNSTILE_SECRET_KEY in the builder's Vercel project (then redeploy it)
+    // The secret key turns the server's check on for BOTH sites, so without 1 and 2 the
+    // orders and messages from the site missing its key are refused.
     const SITE_KEY = '';
 
     let scriptLoading = null;

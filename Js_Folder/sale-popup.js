@@ -353,6 +353,9 @@
         document.body.appendChild(reopenBtn);
     }
 
+    // Read now: the cart takes ?ziina= out of the address as the page starts
+    const backFromPayment = /[?&]ziina=/.test(location.search);
+
     function start() {
         P.load().then(async rows => {
             const endsAt = P.saleEndsAt(rows);
@@ -363,8 +366,10 @@
             try { seen = sessionStorage.getItem(SEEN_KEY) === '1'; } catch {}
             // ?sale opens it again (to check it)
             if (/[?&]sale\b/.test(location.search)) seen = false;
-            if (seen) showReopen();
-            else setTimeout(() => open(endsAt), 900);   // after the page's own entrance
+            // Back from paying: the payment's result box (cart.js / the builder's cart) comes first
+            const paying = () => backFromPayment || !!document.querySelector('.cart-result, [data-payment-result]');
+            if (seen || paying()) showReopen();
+            else setTimeout(() => (paying() ? showReopen() : open(endsAt)), 900);   // after the page's own entrance
         });
     }
 

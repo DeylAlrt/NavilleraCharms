@@ -8,6 +8,10 @@
     const ZIINA_PAYMENT_ENDPOINT = `${API}/shop-payment-intent`;
     const ORDER_ENDPOINT = `${API}/shop-order`;
     const PROMO_ENDPOINT = `${API}/check-promo`;
+    // Back from Ziina: asks whether the payment really went through (the server asks Ziina)
+    const PAYMENT_STATUS_ENDPOINT = `${API}/payment-status`;
+    // The Ziina payment on its way, kept while the customer is on Ziina's page
+    const PENDING_PAYMENT_KEY = 'navillera-ziina-payment';
 
     // Spam protection (Js_Folder/human-check.js): set up when the order form first opens.
     const humanCheckTools = window.NavilleraHumanCheck || { honeypotHtml: () => '', mount: () => ({ enabled: false, getToken: () => '', reset() {} }) };
@@ -127,7 +131,7 @@
         window.dispatchEvent(new CustomEvent('navillera-cart-updated'));
     }
 
-    /** Text the customer typed (a Spotify charm's song and artist), safe to put in the cart's HTML. */
+    /** Any text from the saved cart (names, sections, sizes, a Spotify charm's song), safe to put in the cart's HTML. */
     const escapeHtml = text => String(text ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
     /** The product's key, "<section>::<file>" (the same for every photo charm of a product). */
@@ -562,18 +566,18 @@
             const row = document.createElement('div');
             row.className = 'cart-item';
             row.innerHTML = `
-                <button type="button" class="cart-item__remove" aria-label="Remove ${item.label}">&times;</button>
-                <div class="cart-item__thumb">${item.img ? `<img src="${item.img}" alt="" loading="lazy" decoding="async">` : ''}</div>
+                <button type="button" class="cart-item__remove" aria-label="Remove ${escapeHtml(item.label)}">&times;</button>
+                <div class="cart-item__thumb">${item.img ? `<img src="${escapeHtml(item.img)}" alt="" loading="lazy" decoding="async">` : ''}</div>
                 <div class="cart-item__info">
-                    <span class="cart-item__label">${item.label}</span>
-                    <span class="cart-item__sub">${item.subcollection}</span>
-                    ${item.size ? `<span class="cart-item__size">Size: <strong>${item.sizeLabel}</strong>${item.sizeDetail ? ` &middot; ${item.sizeDetail}` : ''}</span>` : ''}
-                    ${item.necklace ? `<span class="cart-item__size">${item.choiceText.replace(/ · /g, ' &middot; ')}</span>` : ''}
+                    <span class="cart-item__label">${escapeHtml(item.label)}</span>
+                    <span class="cart-item__sub">${escapeHtml(item.subcollection)}</span>
+                    ${item.size ? `<span class="cart-item__size">Size: <strong>${escapeHtml(item.sizeLabel)}</strong>${item.sizeDetail ? ` &middot; ${escapeHtml(item.sizeDetail)}` : ''}</span>` : ''}
+                    ${item.necklace ? `<span class="cart-item__size">${escapeHtml(item.choiceText).replace(/ · /g, ' &middot; ')}</span>` : ''}
                     ${item.spotify ? `<span class="cart-item__song"><strong>${escapeHtml(item.spotify.song)}</strong> &middot; ${escapeHtml(item.spotify.artist)}</span>` : ''}
                     ${item.photo ? '<span class="cart-item__photo-note">With your photo</span>' : `<div class="cart-item__qty-row">
                         <span class="cart-item__qty-text">Qty:</span>
                         <button type="button" class="cart-item__qty-btn" data-action="dec">&minus;</button>
-                        <span class="cart-item__qty-value">${item.qty}</span>
+                        <span class="cart-item__qty-value">${escapeHtml(item.qty)}</span>
                         <button type="button" class="cart-item__qty-btn" data-action="inc">+</button>
                     </div>`}
                     <span class="cart-item__price">${priceHtml}</span>
@@ -846,6 +850,7 @@
                 if (handlePromoRefused(result)) { resetButton(); return; }
                 if (!result.success) throw new Error(result.error || 'Could not start online payment.');
                 // The cart stays saved until Ziina confirms the payment, so cancelling keeps it.
+                if (result.payment_id) keepPendingPayment(result.payment_id);
                 window.location.assign(result.redirect_url);
             })
             .catch(err => {
@@ -856,7 +861,40 @@
             });
     }
 
-    /** Back from Ziina (?ziina=success / cancel / failed): show the result and tidy the address bar. */
+    function keepPendingPayment(id) {
+        try { localStorage.setItem(PENDING_PAYMENT_KEY, JSON.stringify({ id, at: Date.now() })); } catch {}
+    }
+
+    /** The payment started in this browser in the last day (and forgets it). */
+    function takePendingPayment() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(PENDING_PAYMENT_KEY) || 'null');
+            localStorage.removeItem(PENDING_PAYMENT_KEY);
+            return saved && typeof saved.id === 'string' && Date.now() - saved.at < 86400000 ? saved.id : null;
+        } catch {
+            return null;
+        }
+    }
+
+    /** Asks the server (which asks Ziina) whether the payment went through, a few times over ~10 seconds. Resolves to the order number (0 if unknown), or null if not paid (yet). */
+    async function checkPayment(id) {
+        for (let attempt = 0; attempt < 5; attempt++) {
+            if (attempt) await new Promise(resolve => setTimeout(resolve, 2500));
+            try {
+                const res = await fetch(PAYMENT_STATUS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+                const data = await res.json();
+                if (data.success && data.paid) return typeof data.orderNumber === 'number' ? data.orderNumber : 0;
+                if (res.status === 429) break;
+            } catch {}
+        }
+        return null;
+    }
+
+    /**
+     * Back from Ziina (?ziina=success / cancel / failed): tidy the address bar and show the result.
+     * "success" in the address proves nothing, so the payment is checked with the server first:
+     * only a real payment says "Payment successful" and empties the cart.
+     */
     function handleZiinaReturn() {
         const params = new URLSearchParams(window.location.search);
         const outcome = params.get('ziina');
@@ -865,43 +903,64 @@
         params.delete('ziina');
         const query = params.toString();
         window.history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+        if (!['success', 'cancel', 'failed'].includes(outcome)) return;
+        const paymentId = takePendingPayment();
 
         const messages = {
+            checking: ['Checking your payment…', ''],
             success: ['Payment successful!', "Thank you! Your order is confirmed. We'll message you on WhatsApp soon."],
+            waiting: ['Waiting for Ziina', "Ziina hasn't confirmed your payment yet. Your cart is still saved. If the payment went through, we'll message you on WhatsApp."],
             cancel: ['Payment canceled', 'No payment was taken. Your cart is still saved. You can try again, or choose Cash on Delivery or Bank Transfer.'],
             failed: ['Payment failed', 'No payment was taken. Your cart is still saved. Please try again or choose another way to pay.'],
         };
-        const message = messages[outcome];
-        if (!message) return;
-
-        if (outcome === 'success') {
-            // Only the webhook confirms the order (after re-checking with Ziina); this just clears the cart.
-            cart = [];
-            appliedPromo = null;
-            persist();
-        }
 
         const modal = document.createElement('div');
         modal.className = 'cart-result';
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        modal.innerHTML = `
-            <div class="cart-result__backdrop"></div>
-            <div class="cart-result__box cart-result__box--${outcome}">
-                ${iconSvg(outcome === 'success' ? 'success' : 'alert', 'cart-result__icon')}
-                <p class="cart-result__title"></p>
-                <p class="cart-result__text"></p>
-                <button type="button" class="cart-btn cart-btn--primary cart-result__btn">Close</button>
-            </div>`;
-        modal.querySelector('.cart-result__title').textContent = message[0];
-        modal.querySelector('.cart-result__text').textContent = message[1];
+        modal.setAttribute('aria-live', 'polite');
+        modal.innerHTML = '<div class="cart-result__backdrop"></div>';
+        let state = null;
         const close = () => {
+            if (state === 'checking') return;
             modal.remove();
-            if (outcome !== 'success') openDrawer();
+            if (state !== 'success') openDrawer();
         };
-        modal.querySelector('.cart-result__btn').addEventListener('click', close);
+        /** Puts one state in the box (it springs in again for each). */
+        const show = (next, orderNumber) => {
+            state = next;
+            const old = modal.querySelector('.cart-result__box');
+            if (old) old.remove();
+            const box = document.createElement('div');
+            box.className = `cart-result__box cart-result__box--${next}`;
+            box.innerHTML = next === 'checking'
+                ? '<span class="cart-result__spin" aria-hidden="true"></span><p class="cart-result__title"></p>'
+                : `${iconSvg(next === 'success' ? 'success' : 'alert', 'cart-result__icon')}
+                   <p class="cart-result__title"></p>
+                   <p class="cart-result__text"></p>
+                   <button type="button" class="cart-btn cart-btn--primary cart-result__btn">Close</button>`;
+            box.querySelector('.cart-result__title').textContent = messages[next][0];
+            const textEl = box.querySelector('.cart-result__text');
+            if (textEl) textEl.textContent = next === 'success' && orderNumber
+                ? `Thank you! Your order #${orderNumber} is confirmed. We'll message you on WhatsApp soon.`
+                : messages[next][1];
+            const btn = box.querySelector('.cart-result__btn');
+            if (btn) btn.addEventListener('click', close);
+            modal.appendChild(box);
+        };
         modal.querySelector('.cart-result__backdrop').addEventListener('click', close);
         document.body.appendChild(modal);
+
+        if (outcome !== 'success') return show(outcome);
+        if (!paymentId) return show('waiting');
+        show('checking');
+        checkPayment(paymentId).then(orderNumber => {
+            if (orderNumber === null) return show('waiting');
+            cart = [];
+            appliedPromo = null;
+            persist();
+            show('success', orderNumber);
+        });
     }
 
     function handleOrderSubmit(e) {
